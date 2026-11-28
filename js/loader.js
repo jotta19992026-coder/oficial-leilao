@@ -12,8 +12,7 @@
   }
 
   function waitImages() {
-    var imgs = document.querySelectorAll('.lot__img, .banner img, .lot-detail__img');
-    if (!imgs.length) { hide(); return; }
+    var imgs = document.querySelectorAll('img');
     var pending = 0;
     var done = function () { if (--pending <= 0) hide(); };
     Array.prototype.forEach.call(imgs, function (img) {
@@ -25,15 +24,34 @@
     if (pending === 0) hide();
   }
 
-  function start() {
-    setTimeout(waitImages, 100);
+  var dynamicTargets = [
+    { id: 'lot-detail', path: /lote\.html/ },
+    { id: 'lots-grid', path: /lotes\.html/ },
+    { id: 'agenda-events', path: /leiloes\.html/ },
+    { id: 'featured-grid', path: /index\.html|\/$|^\/$/  }
+  ];
+
+  function waitContent() {
+    var p = location.pathname + location.search;
+    for (var i = 0; i < dynamicTargets.length; i++) {
+      var t = dynamicTargets[i];
+      if (t.path.test(p)) {
+        var el = document.getElementById(t.id);
+        if (!el || !el.children.length) {
+          setTimeout(waitContent, 150);
+          return;
+        }
+        break;
+      }
+    }
+    waitImages();
   }
 
   if (document.readyState === 'complete') {
-    start();
+    waitContent();
   } else {
-    window.addEventListener('load', start);
+    window.addEventListener('load', waitContent);
   }
 
-  setTimeout(hide, 4000);
+  setTimeout(hide, 8000);
 })();
