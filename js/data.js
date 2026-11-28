@@ -1,4 +1,34 @@
 // Leilão Oficial — dados do catálogo e utilitários. Fonte única para listagem e detalhe.
+var _CAT_LABELS = {carro:'Veículo',moto:'Moto',pesado:'Pesado',nautico:'Náutico',imovel:'Imóvel',equipamento:'Equipamento'};
+window.NL_HYDRATE = function (lots) {
+  if (!lots || !lots.length) return;
+  for (var i = 0; i < lots.length; i++) {
+    var l = lots[i];
+    if (l._h) continue;
+    if (!l.catLabel) l.catLabel = _CAT_LABELS[l.cat] || l.cat;
+    if (!l.bids) l.bids = 0;
+    if (!l.basePrice) l.basePrice = l.price;
+    if (!l.km) l.km = 'Não informado';
+    if (!l.city) l.city = 'Consultar edital';
+    if (l.pc != null && !l.photos) {
+      l.photos = [];
+      if (l.pc > 0) l.photos.push('images/lotes/' + l.id + '/01_principal.jpg');
+      for (var j = 2; j <= l.pc; j++) l.photos.push('images/lotes/' + l.id + '/' + (j < 10 ? '0' : '') + j + '.jpg');
+    }
+    if (!l.photo && l.photos && l.photos.length) l.photo = l.photos[0];
+    if (!l.desc) {
+      var cl = l.catLabel;
+      if (l.cat === 'imovel') cl = 'Imóvel';
+      else if (l.cat === 'nautico') cl = 'Embarcação';
+      else if (l.cat === 'equipamento') cl = 'Equipamento';
+      l.desc = cl + ' ' + l.title + (l.year ? ', ano/modelo ' + l.year : '') +
+        ', ofertado no Leilão ' + l.auctionNum + ' (lote ' + l.n + '). O bem é comercializado no estado em que se encontra. Consulte o edital para as condições de pagamento, transferência, débitos e retirada. A vistoria prévia é recomendada.';
+    }
+    if (!l.obs) l.obs = 'Documentação e laudo cadastral disponíveis para consulta. Eventuais débitos, avarias e condições de transferência seguem o que estiver descrito no edital.';
+    l._h = 1;
+  }
+};
+window.NL_HYDRATE(window.NL_REAL_LOTS);
 window.NL_LOTS = (window.NL_REAL_LOTS && window.NL_REAL_LOTS.length) ? window.NL_REAL_LOTS : [
   { id: 1,  n: "01", title: "Toyota Hilux 2.8 SRX", cat: "carro",  catLabel: "Veículo", year: "2021/2021", km: "62.400 km", city: "Curitiba/PR", price: 118000, bids: 23, media: "c1", ends: "+25h33m", auction: "Leilão de Veículos — 26/10" },
   { id: 2,  n: "02", title: "BMW X1 sDrive20i",      cat: "carro",  catLabel: "Veículo", year: "2022/2022", km: "28.100 km", city: "São Paulo/SP", price: 112000, bids: 31, media: "c2", ends: "+25h34m", auction: "Leilão de Veículos — 26/10" },
@@ -65,7 +95,7 @@ window.NL_EDITAL = function (lot) {
     modalidade: 'Online (exclusivamente eletrônico)',
     abertura: di.label + ' — ' + di.date,
     encerramento: fimTxt,
-    leiloeiro: 'Ricardo Almeida',
+    leiloeiro: '',
     matricula: 'JUCESP/SP 12.638/2019',
     comitente: 'Leilão Oficial',
     comissao: '5% sobre o valor de arrematação',
@@ -101,7 +131,6 @@ window.NL_DATEINFO = function (lot) {
 
   var today = nlStartOfToday();
   var endsAt = Number(lot.endsAt) || (lot.ends_at ? Date.parse(lot.ends_at) : 0);
-  // Todos os lotes sempre abertos para lances.
   var status = { k: 'open', l: 'Aberto para lances' };
 
   var wd = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'][dateObj.getDay()];

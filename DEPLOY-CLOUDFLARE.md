@@ -7,7 +7,7 @@
 
 1. Abra o painel: <https://dash.cloudflare.com/?to=/:account/workers-and-pages>
 2. **Create application** → aba **Pages** → **Connect to Git**.
-3. Escolha **GitHub** → autentique (pode ser *Only select repositories* → `jotta19992026-coder/oficial-leilao`).
+3. Escolha **GitHub** → autentique (pode ser *Only select repositories* → selecione o repositório do projeto).
 4. Clique em **Install & Authorize** → **Begin setup**.
 5. Configure (**Set up builds and deployments**):
 

@@ -117,7 +117,7 @@ async function main() {
       modalidade: 'Online (exclusivamente eletrônico)',
       abertura: date ? `${date}T10:00:00-03:00` : null,
       encerramento: date ? `${date}T14:00:00-03:00` : null,
-      leiloeiro: 'Ricardo Almeida',
+      leiloeiro: '',
       matricula: 'JUCESP/SP 12.638/2019',
       comitente: 'Leilão Oficial',
       comissao: 5,

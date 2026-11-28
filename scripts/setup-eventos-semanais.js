@@ -89,7 +89,7 @@ async function upsertAuction(ev) {
     modalidade: 'Online (exclusivamente eletrônico)',
     abertura: isoAt(ev.date, START),
     encerramento: isoAt(ev.date, END),
-    leiloeiro: 'Ricardo Almeida',
+    leiloeiro: '',
     matricula: 'JUCESP/SP 12.638/2019',
     comitente: 'Leilão Oficial',
     comissao: 5,

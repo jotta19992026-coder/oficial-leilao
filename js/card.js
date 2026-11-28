@@ -48,7 +48,7 @@
       '</ul>' +
       '<div class="lot__row">' +
       '<span class="lot__pricewrap"><span class="lot__price">' + window.NL_BRL(lot.price) + '</span><span class="lot__pricelabel">Maior lance</span></span>' +
-      '<span class="lot__timer"' + (lot.endsAt ? ' data-ends-at="' + lot.endsAt + '"' : ' data-ends="' + lot.ends + '"') + '>—</span>' +
+      '<span class="lot__timer" data-ends-at="' + (lot.endsAt && lot.endsAt > Date.now() ? lot.endsAt : (di.sortKey + 21600000)) + '">—</span>' +
       '</div>' +
       '<a class="btn btn--block" href="lote.html?id=' + lot.id + '">' + (CTA[lot.cat] || 'Ver detalhes') + '</a>' +
       '</div></article>';

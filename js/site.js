@@ -57,6 +57,8 @@
       g.di = window.NL_DATEINFO(g.lot);
       g.cat = Object.keys(g.cats).sort(function (a, b) { return g.cats[b] - g.cats[a]; })[0];
       g.mixed = Object.keys(g.cats).length > 1;
+      var hasOpen = g.lots.some(function (l) { return window.NL_DATEINFO(l).status.k === 'open'; });
+      if (hasOpen) g.di.status = { k: 'open', l: 'Aberto para lances' };
       return g;
     }).sort(function (a, b) {
       return a.di.sortKey - b.di.sortKey || (Number(a.num) || 0) - (Number(b.num) || 0);

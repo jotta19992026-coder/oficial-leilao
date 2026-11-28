@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Lotes — Leilão Oficial</title>
   <meta name="description" content="Todos os lotes disponíveis no Leilão Oficial: veículos, motos, pesados e náuticos.">
-  <link rel="icon" type="image/png" href="favicon.png?v=92">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=92">
+  <link rel="icon" type="image/png" href="favicon.png?v=97">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=97">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preconnect" href="https://srxtmyhcfncscjvyibhg.supabase.co" crossorigin>
@@ -14,9 +14,10 @@
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=92">
+  <link rel="stylesheet" href="css/styles.css?v=97">
 </head>
 <body>
+  <div id="page-loader" class="page-loader"><div class="page-loader__dot"></div><div class="page-loader__dot"></div><div class="page-loader__dot"></div></div>
   <div id="site-header"></div>
 
   <div class="pagehead"><div class="container"><h1>Lotes disponíveis</h1><p>Encontre veículos, motos, pesados e náuticos em leilão.</p></div></div>
@@ -74,17 +75,47 @@
     </div>
   </section>
 
+  <section class="section section--cta">
+    <div class="container">
+      <div class="cta-banner">
+        <div class="cta-banner__text">
+          <span class="cta-banner__badge">Leilão Oficial</span>
+          <h2>Arremate com segurança e transparência</h2>
+          <p>Lotes disponíveis com lances 100% online. Cadastre-se gratuitamente e participe dos próximos leilões.</p>
+          <div class="cta-banner__btns">
+            <a class="btn btn--white" href="login.html">Entrar ou criar conta</a>
+            <a class="btn btn--outline-white" href="como-funciona.html">Como funciona</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--alt" id="faq-lotes">
+    <div class="container">
+      <div class="section__head"><h2>Perguntas frequentes</h2><a class="link" href="faq.html">Ver todas →</a></div>
+      <div class="faq">
+        <details class="faq__item"><summary>Preciso pagar para me cadastrar?</summary><div class="faq__a">Não. O cadastro na plataforma é gratuito. Você só paga caso arremate um lote.</div></details>
+        <details class="faq__item"><summary>Como funcionam os lances?</summary><div class="faq__a">Os lances são sucessivos e crescentes, respeitando o incremento mínimo informado em cada lote. Vence o maior lance válido registrado até o encerramento.</div></details>
+        <details class="faq__item"><summary>Quais as formas de pagamento?</summary><div class="faq__a">O pagamento é feito por TED/TFF ao preposto leiloeiro. O prazo é informado após o encerramento e consta no edital de cada leilão.</div></details>
+        <details class="faq__item"><summary>Posso vistoriar o veículo antes do leilão?</summary><div class="faq__a">A visitação é feita mediante agendamento prévio com a nossa equipe, que designa o pátio indicado. A venda é no estado em que o bem se encontra.</div></details>
+        <details class="faq__item"><summary>Como faço a retirada do bem?</summary><div class="faq__a">A retirada ocorre mediante comprovação do pagamento integral e agendamento, no local e prazo indicados. O transporte é por conta do arrematante.</div></details>
+      </div>
+    </div>
+  </section>
+
   <div id="site-footer"></div>
 
-  <script src="js/data.js?v=92"></script>
+  <script src="js/data.js?v=97"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script src="js/supabase.js?v=92"></script>
-  <script src="js/auth.js?v=92"></script>
-  <script src="js/demo.js?v=92"></script>
-  <script src="js/store.js?v=92"></script>
-  <script src="js/site.js?v=92"></script>
-  <script src="js/timers.js?v=92"></script>
-  <script src="js/card.js?v=92"></script>
-  <script src="js/lotes.js?v=92"></script>
+  <script src="js/supabase.js?v=97"></script>
+  <script src="js/auth.js?v=97"></script>
+  <script src="js/demo.js?v=97"></script>
+  <script src="js/store.js?v=97"></script>
+  <script src="js/site.js?v=97"></script>
+  <script src="js/timers.js?v=97"></script>
+  <script src="js/card.js?v=97"></script>
+  <script src="js/lotes.js?v=97"></script>
+  <script src="js/loader.js?v=97"></script>
 </body>
 </html>

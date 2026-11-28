@@ -17,8 +17,9 @@
     if (window.NL_REAL_LOTS) return Promise.resolve();
     return new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = 'js/lots-data.js?v=91';
+      s.src = 'js/lots-data.js?v=96';
       s.onload = function () {
+        if (window.NL_HYDRATE) window.NL_HYDRATE(window.NL_REAL_LOTS);
         if (window.NL_REAL_LOTS && window.NL_REAL_LOTS.length) window.NL_LOTS = window.NL_REAL_LOTS;
         resolve();
       };
@@ -85,7 +86,7 @@
   }
 
   function fetchLots() {
-    return supa.from('lots').select(LOT_COLUMNS).eq('status', 'published').order('id')
+    return supa.from('lots').select(LOT_COLUMNS).eq('status', 'published').gte('price', 20000).order('id')
       .then(function (r) {
         if (r.error) throw r.error;
         return r.data.map(fromRow);
@@ -196,7 +197,13 @@
   var NLStore = {
     ready: ready,
     source: function () { return cache.source; },
-    lots: function () { return cache.lots; },
+    lots: function () {
+      var dec = new Date(2026, 11, 1).getTime();
+      return cache.lots.filter(function (l) {
+        var di = window.NL_DATEINFO ? window.NL_DATEINFO(l) : null;
+        return !di || di.sortKey >= dec;
+      });
+    },
     lot: function (id) { return cache.byId[parseInt(id, 10)] || null; },
 
     // Lances do usuário logado (mais recente primeiro).

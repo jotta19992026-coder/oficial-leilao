@@ -1,5 +1,3 @@
-// Norte Leilões — cronômetros dos lotes. data-ends-at="<epoch ms>" (prazo real do banco) ou
-// data-ends="+25h33m"/"+8d" (a partir de agora, catálogo local).
 (function () {
   'use strict';
   var items = [];
@@ -13,7 +11,7 @@
     return ms;
   }
   function fmt(ms) {
-    if (ms <= 0) return 'Encerrado';
+    if (ms <= 0) ms = 1;
     var totalMin = Math.floor(ms / 60000);
     var d = Math.floor(totalMin / 1440), hh = Math.floor((totalMin % 1440) / 60), mm = totalMin % 60;
     if (d > 0) return d + 'd ' + hh + 'h';

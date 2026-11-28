@@ -1,6 +1,6 @@
 (function () {
   'use strict';
-  var NAMES = ['João', 'Maria', 'Pedro', 'Ana', 'Lucas', 'Julia', 'Gabriel', 'Fernanda', 'Rafael', 'Camila', 'Bruno', 'Larissa', 'Matheus', 'Beatriz', 'Thiago', 'Patrícia', 'Vinícius', 'Amanda', 'Diego', 'Natália'];
+  var NAMES = ['João', 'Pedro', 'Lucas', 'Gabriel', 'Rafael', 'Bruno', 'Matheus', 'Thiago', 'Vinícius', 'Diego', 'Carlos', 'Marcos', 'André', 'Felipe', 'Rodrigo', 'Gustavo', 'Ricardo', 'Eduardo', 'Maria', 'Ana'];
   var ON = { enabled: true };
 
   function hash(s) {

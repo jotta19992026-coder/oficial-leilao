@@ -15,23 +15,31 @@
     var lots = window.NLStore ? window.NLStore.lots() : (window.NL_LOTS || []);
     var card = window.NLCard;
 
-    var byDate = lots.slice().sort(function (a, b) {
+    var hideCats = { imovel: true, equipamento: true };
+    var homeLots = lots.filter(function (l) { return !hideCats[l.cat]; });
+
+    var byDate = homeLots.slice().sort(function (a, b) {
       return window.NL_DATEINFO(a).sortKey - window.NL_DATEINFO(b).sortKey;
     });
 
-    // Próximos leilões
+    // Próximos leilões — apenas datas de hoje em diante
     var events = document.getElementById('upcoming-events');
     if (events && window.NL_EVENT_LIST) {
-      events.innerHTML = window.NL_EVENT_LIST(lots, 4, true) ||
+      var hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+      var lotsAgenda = homeLots.filter(function (l) {
+        return window.NL_DATEINFO(l).sortKey >= hoje.getTime();
+      });
+      events.innerHTML = window.NL_EVENT_LIST(lotsAgenda, 4, true) ||
         '<p class="empty">Nenhum leilão programado no momento.</p>';
     }
 
-    // Datas do filtro da home
+    // Datas do filtro da home (apenas veículos e motos)
     var dateSel = document.getElementById('finder-date');
     if (dateSel) {
       var seen = {};
       var dates = [];
-      lots.forEach(function (l) {
+      homeLots.forEach(function (l) {
         var di = window.NL_DATEINFO(l);
         if (!seen[di.dm]) { seen[di.dm] = true; dates.push(di); }
       });
@@ -44,9 +52,9 @@
       });
     }
 
-    // Lotes em destaque (carrossel)
+    // Lotes em destaque — até 16 lotes
     var grid = document.getElementById('featured-grid');
-    if (grid) grid.innerHTML = byDate.slice(0, 8).map(card).join('');
+    if (grid) grid.innerHTML = byDate.slice(0, 16).map(card).join('');
 
     // Seções por categoria (apenas categorias com 2+ lotes)
     var catWrap = document.getElementById('cat-sections');
@@ -69,7 +77,7 @@
       var items = groups[cat];
       if (items.length < 2) return; // só exibe categorias com 2+ lotes
       var meta = CAT_LABEL[cat] || { label: cat, icon: '', href: 'lotes.html?cat=' + cat, promo: '' };
-      var show = items.slice(0, 4); // mostra até 4 lotes por categoria
+      var show = items.slice(0, 8);
       var total = items.length;
 
       html += '<section class="section' + (alt ? ' section--alt' : '') + '" id="cat-' + cat + '">' +

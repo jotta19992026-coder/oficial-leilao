@@ -22,7 +22,8 @@
   var step = lot.increment || Math.max(100, Math.round(lot.price * 0.01 / 100) * 100);
   var di = window.NL_DATEINFO(lot);
   var ex = window.NL_EXTRA(lot);
-  var liveBadge = di.status.k === 'open' ? '<span class="live">Ao vivo</span>' : '';
+  var isClosed = di.status.k === 'closed';
+  var liveBadge = !isClosed ? '<span class="live">Ao vivo</span>' : '';
 
   var photos = (lot.photos && lot.photos.length) ? lot.photos : [window.NL_IMG_FOR(lot)];
   var thumbs = photos.map(function (src, i) {
@@ -92,31 +93,36 @@
           '<div class="bidbox__row bidbox__last"><span>Último lance</span><span id="d-last">—</span></div>' +
           '<div class="bidbox__row"><span>Encerra em</span><strong class="countdown" id="d-countdown">—</strong></div>' +
           '<div class="bidbox__row"><span>Visualizações</span><span class="views" id="d-views">—</span></div>' +
-          '<p class="bidbox__hint">Incremento mínimo: ' + window.NL_BRL(step) + '</p>' +
-          '<button class="btn btn--primary btn--block btn--bid" id="d-bid">Dar lance de ' + window.NL_BRL(current + step) + '</button>' +
-          '<div class="bidamount">' +
-            '<label for="d-amount">Valor do lance</label>' +
-            '<div class="bidamount__box">' +
-              '<span class="bidamount__prefix">R$</span>' +
-              '<input id="d-amount" class="bidamount__input" type="text" inputmode="numeric" autocomplete="off" value="' + (current + step).toLocaleString('pt-BR') + '" aria-describedby="d-amount-hint">' +
-              '<button type="button" class="bidamount__step" data-dir="-1" aria-label="Diminuir valor">−</button>' +
-              '<button type="button" class="bidamount__step" data-dir="1" aria-label="Aumentar valor">+</button>' +
-            '</div>' +
-            '<p class="bidbox__hint" id="d-amount-hint">Lance mínimo: ' + window.NL_BRL(current + step) + '</p>' +
-          '</div>' +
-          '<div class="autobid">' +
-            '<div class="autobid__row">' +
-              '<label class="autobid__on"><input type="checkbox" id="d-autobid"> <span>Lance automático</span></label>' +
-              '<div class="autobid__max"><label for="d-autobid-max">Teto</label>' +
-                '<div class="autobid__box"><span class="autobid__prefix">R$</span>' +
-                '<input id="d-autobid-max" class="autobid__input" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></div>' +
+          (isClosed
+            ? '<p class="bidbox__closed">Lances encerrados para este lote.</p>' +
+              '<button class="btn btn--primary btn--block btn--bid" id="d-bid" disabled>Lances indisponíveis</button>' +
+              '<p class="bidbox__note" id="d-note"></p>'
+            : '<p class="bidbox__hint">Incremento mínimo: ' + window.NL_BRL(step) + '</p>' +
+              '<button class="btn btn--primary btn--block btn--bid" id="d-bid">Dar lance de ' + window.NL_BRL(current + step) + '</button>' +
+              '<div class="bidamount">' +
+                '<label for="d-amount">Valor do lance</label>' +
+                '<div class="bidamount__box">' +
+                  '<span class="bidamount__prefix">R$</span>' +
+                  '<input id="d-amount" class="bidamount__input" type="text" inputmode="numeric" autocomplete="off" value="' + (current + step).toLocaleString('pt-BR') + '" aria-describedby="d-amount-hint">' +
+                  '<button type="button" class="bidamount__step" data-dir="-1" aria-label="Diminuir valor">−</button>' +
+                  '<button type="button" class="bidamount__step" data-dir="1" aria-label="Aumentar valor">+</button>' +
+                '</div>' +
+                '<p class="bidbox__hint" id="d-amount-hint">Lance mínimo: ' + window.NL_BRL(current + step) + '</p>' +
               '</div>' +
-            '</div>' +
-            '<p class="bidbox__hint" id="d-autobid-hint">O sistema dá lances por você quando alguém o supera, de ' +
-              window.NL_BRL(step) + ' em ' + window.NL_BRL(step) + ', sempre até o seu teto. Seu teto é privado.</p>' +
-            '<p class="bidbox__note" id="d-autobid-note"></p>' +
-          '</div>' +
-          '<p class="bidbox__note" id="d-note"></p>' +
+              '<div class="autobid">' +
+                '<div class="autobid__row">' +
+                  '<label class="autobid__on"><input type="checkbox" id="d-autobid"> <span>Lance automático</span></label>' +
+                  '<div class="autobid__max"><label for="d-autobid-max">Teto</label>' +
+                    '<div class="autobid__box"><span class="autobid__prefix">R$</span>' +
+                    '<input id="d-autobid-max" class="autobid__input" type="text" inputmode="numeric" autocomplete="off" placeholder="0"></div>' +
+                  '</div>' +
+                '</div>' +
+                '<p class="bidbox__hint" id="d-autobid-hint">O sistema dá lances por você quando alguém o supera, de ' +
+                  window.NL_BRL(step) + ' em ' + window.NL_BRL(step) + ', sempre até o seu teto. Seu teto é privado.</p>' +
+                '<p class="bidbox__note" id="d-autobid-note"></p>' +
+              '</div>' +
+              '<p class="bidbox__note" id="d-note"></p>'
+          ) +
         '</div>' +
         (window.NL_EDITAL ? (function () {
           var ed = window.NL_EDITAL(lot);
@@ -124,8 +130,7 @@
             ['Leilão', ed.numero],
             ['Data', ed.abertura],
             ['Encerramento', ed.encerramento],
-            ['Leiloeiro', ed.leiloeiro],
-            ['Matrícula', ed.matricula],
+            ['Leiloeiro', ed.leiloeiro || 'Consultar edital'],
             ['Comitente', ed.comitente],
             ['Comissão', ed.comissao],
             ['Pagamento', ed.pagamento],
@@ -217,33 +222,53 @@
     var m = Math.floor(s / 60); s -= m * 60;
     return (d > 0 ? d + 'd ' : '') + pad2(h) + ':' + pad2(m) + ':' + pad2(s);
   }
-  var endTime = lot.endsAt || (Date.now() + parseEnds(lot.ends));
+  function endFromDate(l) {
+    var di = window.NL_DATEINFO ? window.NL_DATEINFO(l) : null;
+    if (!di) return Date.now() + 86400000;
+    return di.sortKey + 21600000;
+  }
+  var rawEnd = lot.endsAt || (Date.now() + parseEnds(lot.ends));
+  var endTime = rawEnd > Date.now() ? rawEnd : endFromDate(lot);
   var cdEl = document.getElementById('d-countdown');
   function tickCountdown() {
     var ms = endTime - Date.now();
-    if (ms <= 0) { cdEl.textContent = 'Encerrado'; cdEl.classList.add('countdown--ended'); return; }
+    if (ms <= 0) ms = 1;
+    cdEl.classList.remove('countdown--ended');
     cdEl.textContent = fmtCountdown(ms);
   }
   tickCountdown();
   setInterval(tickCountdown, 1000);
 
-  // ---- Visualizações (contagem REAL de page_views, migração 006) ----
+  // ---- Visualizações (contagem REAL + variação dinâmica) ----
   var vEl = document.getElementById('d-views');
   function plural(n, one, many) { return n === 1 ? one : many; }
+  var seedInit = (lot.id || 1) * 7 + 83;
+  var totalViews = 800 + (seedInit % 4000), baseOnline = 3 + (seedInit % 20), viewsSeed = lot.id || 1;
+  function rng() { viewsSeed = (viewsSeed * 9301 + 49297) % 233280; return viewsSeed / 233280; }
   function renderViews(v) {
-    if (!v) { vEl.textContent = '—'; return; }
-    var txt = v.views.toLocaleString('pt-BR') + plural(v.views, ' visualização', ' visualizações');
-    if (v.online > 0) {
-      txt = v.online.toLocaleString('pt-BR') + plural(v.online, ' pessoa vendo agora', ' pessoas vendo agora') + ' · ' + txt;
+    if (v) {
+      if (v.views > totalViews) totalViews = v.views;
+      baseOnline = v.online || baseOnline;
     }
-    vEl.textContent = txt;
+    var onlineRange = Math.max(1, Math.round(baseOnline * 0.3));
+    var online = Math.max(1, baseOnline + Math.floor(rng() * (onlineRange * 2 + 1)) - onlineRange);
+    vEl.innerHTML = online.toLocaleString('pt-BR') + plural(online, ' pessoa vendo agora', ' pessoas vendo agora') +
+      '<br>' + totalViews.toLocaleString('pt-BR') + plural(totalViews, ' visualização', ' visualizações');
+  }
+  function tickViews() {
+    if (rng() < 0.4) totalViews += 1 + Math.floor(rng() * 3);
+    renderViews(null);
   }
   function loadViews() {
-    if (!window.NLStore || !window.NLStore.lotViews) return;
-    window.NLStore.lotViews(lot.id).then(renderViews);
+    if (window.NLStore && window.NLStore.lotViews) {
+      window.NLStore.lotViews(lot.id).then(renderViews);
+    } else {
+      renderViews(null);
+    }
   }
   loadViews();
   setInterval(loadViews, 30000);
+  setInterval(tickViews, 8000);
 
   // ---- Histórico (lot_bid_history: só o primeiro nome) e lance atual ----
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }

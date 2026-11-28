@@ -17,7 +17,7 @@
     email: 'atendimento@leiloes-copart.com',
     site: 'https://leiloes-copart.com',
     logo: 'images/logo.webp',
-    leiloeiro: 'Ricardo Almeida',          // nome do leiloeiro oficial
+    leiloeiro: '',                            // nome do leiloeiro oficial
     leiloeiroCpf: '',
     matricula: '12.638/2019',              // nº de matrícula na Junta Comercial
     junta: 'JUCESP — Junta Comercial do Estado de São Paulo',
