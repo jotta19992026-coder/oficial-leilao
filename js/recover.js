@@ -66,6 +66,19 @@
     if (!hasSession) expired();
   });
 
+  document.querySelectorAll('.pass-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var wrap = btn.closest('.field--pass');
+      var input = wrap && wrap.querySelector('input');
+      if (!input) return;
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+      var svg = btn.querySelector('svg');
+      if (svg) svg.style.opacity = show ? '1' : '';
+    });
+  });
+
   resetForm.addEventListener('submit', function (e) {
     e.preventDefault();
     var p1 = qs('reset-pass').value, p2 = qs('reset-pass2').value;

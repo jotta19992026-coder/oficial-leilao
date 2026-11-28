@@ -584,6 +584,10 @@ img{max-width:100%;display:block}
 .field input,.field textarea,.field select{width:100%;border:1px solid var(--line);border-radius:10px;
   padding:.7rem .9rem;font:inherit;outline:0;transition:.15s;background:#fff}
 .field input:focus,.field textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(30,79,143,.15)}
+.field--pass{position:relative}
+.field--pass input{padding-right:2.8rem}
+.pass-toggle{position:absolute;right:.6rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--navy-700,#0a2548);opacity:.55;transition:opacity .15s;line-height:0}
+.pass-toggle:hover{opacity:.9}
 .form__msg{font-size:.88rem;margin:.4rem 0 0;min-height:1.1em}
 .form__msg--err{color:#c0392b}
 .form__msg--ok{color:var(--brand-600)}

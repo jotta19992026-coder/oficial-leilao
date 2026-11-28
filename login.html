@@ -25,7 +25,7 @@
       <p class="muted">Acesse sua conta para dar lances e acompanhar leilões.</p>
       <form id="form-login" novalidate>
         <div class="field"><label for="login-email">E-mail</label><input id="login-email" type="email" autocomplete="username" required></div>
-        <div class="field"><label for="login-pass">Senha</label><input id="login-pass" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="login-pass">Senha</label><div class="field--pass"><input id="login-pass" type="password" autocomplete="current-password" required><button type="button" class="pass-toggle" aria-label="Mostrar senha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
         <button class="btn btn--primary btn--block" type="submit">Entrar</button>
         <p class="form__msg" id="login-msg"></p>
       </form>

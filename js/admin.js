@@ -43,6 +43,18 @@
         msg.textContent = r.error; msg.className = 'form__msg form__msg--err';
       });
     });
+    document.querySelectorAll('.pass-toggle').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var wrap = btn.closest('.field--pass');
+        var input = wrap && wrap.querySelector('input');
+        if (!input) return;
+        var show = input.type === 'password';
+        input.type = show ? 'text' : 'password';
+        btn.setAttribute('aria-label', show ? 'Ocultar senha' : 'Mostrar senha');
+        var svg = btn.querySelector('svg');
+        if (svg) svg.style.opacity = show ? '1' : '';
+      });
+    });
     return;
   }
 

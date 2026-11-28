@@ -25,8 +25,8 @@
       <h1>Criar nova senha</h1>
       <form id="form-reset" novalidate>
         <p class="muted">Digite a nova senha da sua conta.</p>
-        <div class="field"><label for="reset-pass">Nova senha</label><input id="reset-pass" type="password" autocomplete="new-password" minlength="6" required></div>
-        <div class="field"><label for="reset-pass2">Repita a nova senha</label><input id="reset-pass2" type="password" autocomplete="new-password" minlength="6" required></div>
+        <div class="field"><label for="reset-pass">Nova senha</label><div class="field--pass"><input id="reset-pass" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="pass-toggle" aria-label="Mostrar senha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+        <div class="field"><label for="reset-pass2">Repita a nova senha</label><div class="field--pass"><input id="reset-pass2" type="password" autocomplete="new-password" minlength="6" required><button type="button" class="pass-toggle" aria-label="Mostrar senha"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
         <button class="btn btn--primary btn--block" type="submit">Salvar nova senha</button>
         <p class="form__msg" id="reset-msg" role="status"></p>
       </form>
