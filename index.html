@@ -5,18 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Leilão Oficial — Leilões de veículos, motos e pesados</title>
   <meta name="description" content="Leilão Oficial: leilões online de veículos, motos, utilitários e náuticos. Lances abertos, lotes verificados e atendimento transparente.">
-  <link rel="icon" type="image/png" href="favicon.png?v=98">
-  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=98">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="icon" type="image/png" href="favicon.png?v=99">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png?v=99">
+  <style>.page-loader{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .4s}.page-loader.is-hidden{opacity:0;pointer-events:none}.page-loader__dot{width:10px;height:10px;border-radius:50%;background:#1e4f8f;animation:lp 1.2s ease-in-out infinite}.page-loader__dot:nth-child(2){animation-delay:.2s}.page-loader__dot:nth-child(3){animation-delay:.4s}@keyframes lp{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}</style>
   <link rel="preconnect" href="https://srxtmyhcfncscjvyibhg.supabase.co" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin>
+  <link rel="stylesheet" href="css/styles.css?v=99">
+  <link rel="preload" as="image" href="images/banner-bradesco-mobile.webp?v=99" imagesrcset="images/banner-bradesco-mobile.webp?v=99 780w, images/banner-bradesco-mobile-2x.webp?v=99 1560w" imagesizes="100vw" media="(max-width:560px)" fetchpriority="high">
+  <link rel="preload" as="image" href="images/banner-bradesco.webp?v=99" imagesrcset="images/banner-bradesco.webp?v=99 1140w, images/banner-bradesco-2x.webp?v=99 2280w" imagesizes="100vw" media="(min-width:561px)" fetchpriority="high">
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="css/styles.css?v=98">
-  <link rel="preload" as="image" href="images/banner-bradesco-mobile.webp?v=98" imagesrcset="images/banner-bradesco-mobile.webp?v=98 780w, images/banner-bradesco-mobile-2x.webp?v=98 1560w" imagesizes="100vw" media="(max-width:560px)" fetchpriority="high">
-  <link rel="preload" as="image" href="images/banner-bradesco.webp?v=98" imagesrcset="images/banner-bradesco.webp?v=98 1140w, images/banner-bradesco-2x.webp?v=98 2280w" imagesizes="100vw" media="(min-width:561px)" fetchpriority="high">
 </head>
 <body>
   <div id="page-loader" class="page-loader"><div class="page-loader__dot"></div><div class="page-loader__dot"></div><div class="page-loader__dot"></div></div>
@@ -27,26 +28,26 @@
       <div class="banners__track" id="banners-track">
         <a class="banner banner--promo banner--promo-bradesco" href="lotes.html?cat=carro" aria-label="Leilão de veículos exclusivo Grupo Bradesco">
           <picture>
-            <source media="(max-width:560px)" srcset="images/banner-bradesco-mobile.webp?v=98 780w, images/banner-bradesco-mobile-2x.webp?v=98 1560w" sizes="100vw" width="780" height="260">
-            <img src="images/banner-bradesco.webp?v=98" srcset="images/banner-bradesco.webp?v=98 1140w, images/banner-bradesco-2x.webp?v=98 2280w" sizes="100vw" fetchpriority="high" decoding="async" alt="Leilão de veículos exclusivo Grupo Bradesco. Possibilidade de financiar." width="1140" height="380">
+            <source media="(max-width:560px)" srcset="images/banner-bradesco-mobile.webp?v=99 780w, images/banner-bradesco-mobile-2x.webp?v=99 1560w" sizes="100vw" width="780" height="260">
+            <img src="images/banner-bradesco.webp?v=99" srcset="images/banner-bradesco.webp?v=99 1140w, images/banner-bradesco-2x.webp?v=99 2280w" sizes="100vw" fetchpriority="high" decoding="async" alt="Leilão de veículos exclusivo Grupo Bradesco. Possibilidade de financiar." width="1140" height="380">
           </picture>
         </a>
         <a class="banner banner--promo" href="lotes.html?cat=carro" aria-label="Leilão de Veículos com IPVA Pago">
           <picture>
-            <source media="(max-width:560px)" srcset="images/banner-ipva-mobile.webp?v=98 780w, images/banner-ipva-mobile-2x.webp?v=98 1560w" sizes="100vw" width="780" height="260">
-            <img src="images/banner-ipva.webp?v=98" srcset="images/banner-ipva.webp?v=98 1140w, images/banner-ipva-2x.webp?v=98 2280w" sizes="100vw" loading="lazy" decoding="async" alt="Leilão de Veículos com IPVA Pago. Lances 100% online." width="1140" height="380">
+            <source media="(max-width:560px)" srcset="images/banner-ipva-mobile.webp?v=99 780w, images/banner-ipva-mobile-2x.webp?v=99 1560w" sizes="100vw" width="780" height="260">
+            <img src="images/banner-ipva.webp?v=99" srcset="images/banner-ipva.webp?v=99 1140w, images/banner-ipva-2x.webp?v=99 2280w" sizes="100vw" loading="lazy" decoding="async" alt="Leilão de Veículos com IPVA Pago. Lances 100% online." width="1140" height="380">
           </picture>
         </a>
         <a class="banner banner--promo" href="lotes.html?cat=imovel" aria-label="Leilão Banco Daycoval — 29 Imóveis em Dezembro 2026">
           <picture>
-            <source media="(max-width:560px)" srcset="images/banner-daycoval-dez-mobile.webp?v=98 780w, images/banner-daycoval-dez-mobile-2x.webp?v=98 1560w" sizes="100vw" width="780" height="260">
-            <img src="images/banner-daycoval-dez.webp?v=98" srcset="images/banner-daycoval-dez.webp?v=98 1140w, images/banner-daycoval-dez-2x.webp?v=98 2280w" sizes="100vw" loading="lazy" decoding="async" alt="Leilão Banco Daycoval — 29 Imóveis. Apartamentos, casas e imóveis comerciais. 11 DEZ 12h00." width="1140" height="380">
+            <source media="(max-width:560px)" srcset="images/banner-daycoval-dez-mobile.webp?v=99 780w, images/banner-daycoval-dez-mobile-2x.webp?v=99 1560w" sizes="100vw" width="780" height="260">
+            <img src="images/banner-daycoval-dez.webp?v=99" srcset="images/banner-daycoval-dez.webp?v=99 1140w, images/banner-daycoval-dez-2x.webp?v=99 2280w" sizes="100vw" loading="lazy" decoding="async" alt="Leilão Banco Daycoval — 29 Imóveis. Apartamentos, casas e imóveis comerciais. 11 DEZ 12h00." width="1140" height="380">
           </picture>
         </a>
         <a class="banner banner--promo" href="lotes.html?cat=imovel" aria-label="Leilão Riza SEC — 11 Imóveis Alienação Fiduciária">
           <picture>
-            <source media="(max-width:560px)" srcset="images/banner-riza-dez-mobile.webp?v=98 780w, images/banner-riza-dez-mobile-2x.webp?v=98 1560w" sizes="100vw" width="780" height="260">
-            <img src="images/banner-riza-dez.webp?v=98" srcset="images/banner-riza-dez.webp?v=98 1140w, images/banner-riza-dez-2x.webp?v=98 2280w" sizes="100vw" loading="lazy" decoding="async" alt="Leilão Riza SEC — 11 Imóveis. Alienação Fiduciária Extrajudicial. 1º Leilão 04 DEZ, 2º Leilão 11 DEZ." width="1140" height="380">
+            <source media="(max-width:560px)" srcset="images/banner-riza-dez-mobile.webp?v=99 780w, images/banner-riza-dez-mobile-2x.webp?v=99 1560w" sizes="100vw" width="780" height="260">
+            <img src="images/banner-riza-dez.webp?v=99" srcset="images/banner-riza-dez.webp?v=99 1140w, images/banner-riza-dez-2x.webp?v=99 2280w" sizes="100vw" loading="lazy" decoding="async" alt="Leilão Riza SEC — 11 Imóveis. Alienação Fiduciária Extrajudicial. 1º Leilão 04 DEZ, 2º Leilão 11 DEZ." width="1140" height="380">
           </picture>
         </a>
       </div>
@@ -213,17 +214,17 @@
 
   <div id="site-footer"></div>
 
-  <script defer src="js/data.js?v=98"></script>
+  <script defer src="js/data.js?v=99"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script defer src="js/supabase.js?v=98"></script>
-  <script defer src="js/auth.js?v=98"></script>
-  <script defer src="js/demo.js?v=98"></script>
-  <script defer src="js/store.js?v=98"></script>
-  <script defer src="js/site.js?v=98"></script>
-  <script defer src="js/timers.js?v=98"></script>
-  <script defer src="js/card.js?v=98"></script>
-  <script defer src="js/index.js?v=98"></script>
-  <script defer src="js/banners.js?v=98"></script>
-  <script defer src="js/loader.js?v=98"></script>
+  <script defer src="js/supabase.js?v=99"></script>
+  <script defer src="js/auth.js?v=99"></script>
+  <script defer src="js/demo.js?v=99"></script>
+  <script defer src="js/store.js?v=99"></script>
+  <script defer src="js/site.js?v=99"></script>
+  <script defer src="js/timers.js?v=99"></script>
+  <script defer src="js/card.js?v=99"></script>
+  <script defer src="js/index.js?v=99"></script>
+  <script defer src="js/banners.js?v=99"></script>
+  <script defer src="js/loader.js?v=99"></script>
 </body>
 </html>

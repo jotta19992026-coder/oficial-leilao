@@ -17,7 +17,7 @@
     if (window.NL_REAL_LOTS) return Promise.resolve();
     return new Promise(function (resolve) {
       var s = document.createElement('script');
-      s.src = 'js/lots-data.js?v=96';
+      s.src = 'js/lots-data.js?v=99';
       s.onload = function () {
         if (window.NL_HYDRATE) window.NL_HYDRATE(window.NL_REAL_LOTS);
         if (window.NL_REAL_LOTS && window.NL_REAL_LOTS.length) window.NL_LOTS = window.NL_REAL_LOTS;
