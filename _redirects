@@ -1,8 +1,4 @@
-# Equivalente ao bloco "rewrites" + "trailingSlash": false do vercel.json
-# (Cloudflare Pages: 200 = rewrite/proxy, 301 = redirecionamento)
+# Cloudflare Pages: 200 = rewrite, 301 = redirect
 
-# /br -> home, sem trocar a URL
-/br / 200
-
-# /br/ -> 301 para /br
+# /br/ com trailing slash -> /br
 /br/ /br 301

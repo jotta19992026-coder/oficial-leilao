@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Leilão Oficial — Redirecionando</title>
+  <script>
+    (function () {
+      var d = new Date();
+      d.setTime(d.getTime() + 365 * 24 * 60 * 60 * 1000);
+      var expires = 'expires=' + d.toUTCString();
+      document.cookie = 'origem=br; path=/; ' + expires + '; SameSite=Lax; Secure';
+      document.cookie = 'pais=BR; path=/; ' + expires + '; SameSite=Lax; Secure';
+      document.cookie = 'idioma=pt-BR; path=/; ' + expires + '; SameSite=Lax; Secure';
+      document.cookie = 'ref=br; path=/; ' + expires + '; SameSite=Lax; Secure';
+      window.location.replace('/');
+    })();
+  </script>
+</head>
+<body>
+  <noscript>
+    <meta http-equiv="refresh" content="0;url=/">
+    <p>Redirecionando para <a href="/">Leilão Oficial</a>...</p>
+  </noscript>
+</body>
+</html>
