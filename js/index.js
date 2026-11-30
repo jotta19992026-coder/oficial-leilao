@@ -76,14 +76,14 @@
         var g = dateGroups[key];
         var di = g.info;
         var label = di.weekday ? di.weekday + ', ' + di.date + ' às ' + di.time : key;
-        var show = g.lots.slice(0, 8);
+        var show = g.lots.slice(0, 12);
         featHtml += '<div class="lots-day-group">' +
           '<h2 class="lots-day-group__title">' +
           '<span class="lots-day-group__date">' + label + '</span>' +
           '<span class="lots-day-group__badge">' + g.lots.length + ' lotes</span>' +
           '</h2>' +
           '<div class="lot-grid lot-grid--4">' + show.map(card).join('') + '</div>';
-        if (g.lots.length > 8) {
+        if (g.lots.length > 12) {
           featHtml += '<div style="text-align:center;margin-top:1rem">' +
             '<a class="btn btn--ghost" href="lotes.html?date=' + di.dm + '">Ver todos do dia ' + di.dm + ' (' + g.lots.length + ' lotes) →</a></div>';
         }
@@ -121,14 +121,14 @@
       var isAlt = el.getAttribute('data-alt') === 'true';
       var items = groups[cat]; if (!items) return;
       var meta = CAT_LABEL[cat] || { label: cat, href: 'lotes.html?cat=' + cat, promo: '' };
-      var show = items.slice(0, 12);
+      var show = items.slice(0, 18);
       var total = items.length;
       var h = '<section class="section' + (isAlt ? ' section--alt' : '') + '" id="cat-' + cat + '">' +
         '<div class="container"><div class="section__head"><h2>' + meta.label + '</h2>' +
         '<a class="link" href="' + meta.href + '">Ver todos (' + total + ') →</a></div>';
       if (meta.promo) h += '<p class="cat-section__sub">' + meta.promo + '</p>';
       h += '<div class="lot-carousel">' + show.map(card).join('') + '</div>';
-      if (total > 12) h += '<div style="text-align:center;margin-top:1rem"><a class="btn btn--ghost" href="' + meta.href + '">Ver mais ' + meta.label.toLowerCase() + ' (' + (total - 12) + ' restantes) →</a></div>';
+      if (total > 18) h += '<div style="text-align:center;margin-top:1rem"><a class="btn btn--ghost" href="' + meta.href + '">Ver mais ' + meta.label.toLowerCase() + ' (' + (total - 18) + ' restantes) →</a></div>';
       h += '</div></section>';
       var temp = document.createElement('div');
       temp.innerHTML = h;
