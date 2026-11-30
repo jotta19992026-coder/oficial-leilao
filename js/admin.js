@@ -592,15 +592,23 @@
     return A.bids().then(function (bids) {
       document.getElementById('bids-body').innerHTML = bids.length
         ? bids.map(function (b) {
-            var lot = b.lots ? lotLabel(b.lots.n || b.lot_id, b.lots.title) : '#' + b.lot_id;
+            var lotN = b.lots ? 'Lote ' + String(b.lots.n || '').padStart(2, '0') : '#' + b.lot_id;
+            var lotTitle = b.lots ? esc(b.lots.title) : '—';
+            var auction = '';
+            var localLot = lotsById[b.lot_id];
+            if (localLot) auction = esc(localLot.auction || '');
             var who = b.profiles
-              ? esc(b.profiles.name || '') + ' <' + esc(b.profiles.email || '') + '>' +
+              ? esc(b.profiles.name || '') + '<br><small class="muted">' + esc(b.profiles.email || '') + '</small>' +
                 (b.profiles.sim ? ' <span class="chip chip--sim">sim</span>' : '')
               : '—';
-            return '<tr><td>' + esc(lot) + '</td><td>' + who + '</td><td>' + window.NL_BRL(Number(b.amount)) + '</td><td>' +
-              new Date(b.created_at).toLocaleString('pt-BR') + '</td></tr>';
+            return '<tr><td class="nowrap"><strong>' + esc(lotN) + '</strong></td>' +
+              '<td><a href="lote.html?id=' + b.lot_id + '" target="_blank" rel="noopener">' + lotTitle + '</a></td>' +
+              '<td>' + who + '</td>' +
+              '<td class="nowrap"><strong>' + window.NL_BRL(Number(b.amount)) + '</strong></td>' +
+              '<td class="nowrap">' + auction + '</td>' +
+              '<td class="nowrap">' + new Date(b.created_at).toLocaleString('pt-BR') + '</td></tr>';
           }).join('')
-        : '<tr><td colspan="4" class="muted">Nenhum lance registrado ainda.</td></tr>';
+        : '<tr><td colspan="6" class="muted">Nenhum lance registrado ainda.</td></tr>';
     });
   }
 
@@ -1188,10 +1196,11 @@
       buildWins(); drawLots(); drawWins();
       if (!datesDrawn) drawAuctionDates();
       if (!lotDatesDrawn) drawLotDates();
+      return renderBids();
     });
     var cl = loadClients();
     var done = Promise.all([lots, cl]).then(function (r) { if (r[1]) drawClients(); });
-    return Promise.all([renderStats(), renderBids(), renderViews(), done]).catch(function (err) {
+    return Promise.all([renderStats(), renderViews(), done]).catch(function (err) {
       console.error(err);
     });
   }

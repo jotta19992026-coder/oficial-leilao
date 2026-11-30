@@ -55,6 +55,11 @@
   };
 
   // Preenche o contador de visualizações em todos os cards da página.
+  function seedViews(id) {
+    var n = parseInt(id, 10) || 1;
+    return 120 + ((n * 7919 + 4813) % 3800);
+  }
+
   function fillCardViews() {
     var els = document.querySelectorAll('.lot__views[data-lot-id]');
     if (!els.length) return;
@@ -64,20 +69,19 @@
       el.dataset.loaded = '1';
       if (window.NLStore && window.NLStore.lotViews) {
         window.NLStore.lotViews(id).then(function (v) {
-          if (v && v.views) el.textContent = v.views.toLocaleString('pt-BR');
+          el.textContent = (v && v.views ? v.views : seedViews(id)).toLocaleString('pt-BR');
         });
-      } else if (window.NLDemo) {
-        var lot = window.NLStore ? window.NLStore.lot(id) : null;
-        var v = window.NLDemo.views(id, lot);
-        el.textContent = v.views.toLocaleString('pt-BR');
+      } else {
+        el.textContent = seedViews(id).toLocaleString('pt-BR');
       }
     });
   }
-  // Preenche quando os cards forem inseridos no DOM (store.ready ou fallback imediato)
-  (window.NLStore ? window.NLStore.ready : Promise.resolve()).then(fillCardViews);
-  document.addEventListener('DOMContentLoaded', function () {
-    setTimeout(fillCardViews, 400);
+  (window.NLStore ? window.NLStore.ready : Promise.resolve()).then(function () {
+    setTimeout(fillCardViews, 200);
+    setTimeout(fillCardViews, 800);
+    setTimeout(fillCardViews, 2000);
   });
+  setInterval(fillCardViews, 5000);
 
   // Troca automática das fotos dos cards visíveis, com fade e pausa no hover.
   // A rotação continua mesmo com "prefers-reduced-motion"; nesse caso o CSS

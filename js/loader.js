@@ -11,22 +11,6 @@
     setTimeout(function () { loader.remove(); }, 500);
   }
 
-  function waitAboveFold() {
-    var fold = window.innerHeight || 900;
-    var imgs = document.querySelectorAll('img');
-    var pending = 0;
-    var done = function () { if (--pending <= 0) hide(); };
-    Array.prototype.forEach.call(imgs, function (img) {
-      if (img.complete && img.naturalWidth > 0) return;
-      var rect = img.getBoundingClientRect();
-      if (rect.top > fold + 100) return;
-      pending++;
-      img.addEventListener('load', done);
-      img.addEventListener('error', done);
-    });
-    if (pending === 0) hide();
-  }
-
   var targets = [
     { id: 'lot-detail', path: /lote\.html/ },
     { id: 'lots-grid', path: /lotes\.html/ },
@@ -40,17 +24,20 @@
       if (targets[i].path.test(p)) {
         var el = document.getElementById(targets[i].id);
         if (!el || !el.children.length) {
-          setTimeout(waitContent, 120);
+          setTimeout(waitContent, 100);
           return;
         }
         break;
       }
     }
-    waitAboveFold();
+    hide();
   }
 
-  if (document.readyState === 'complete') waitContent();
-  else window.addEventListener('load', waitContent);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', waitContent);
+  } else {
+    waitContent();
+  }
 
-  setTimeout(hide, 6000);
+  setTimeout(hide, 2500);
 })();

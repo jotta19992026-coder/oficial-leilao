@@ -15,7 +15,7 @@
     var lots = window.NLStore ? window.NLStore.lots() : (window.NL_LOTS || []);
     var card = window.NLCard;
 
-    var hideCats = { imovel: true, equipamento: true };
+    var hideCats = { imovel: true, equipamento: true, nautico: true };
     var homeLots = lots.filter(function (l) { return !hideCats[l.cat]; });
 
     var byDate = homeLots.slice().sort(function (a, b) {
@@ -52,59 +52,101 @@
       });
     }
 
-    // Lotes em destaque — até 16 lotes
+    // Lotes em destaque — agrupados por dia de leilão
     var grid = document.getElementById('featured-grid');
-    if (grid) grid.innerHTML = byDate.slice(0, 16).map(card).join('');
+    if (grid) {
+      var catPriority = { carro: 0, moto: 1, pesado: 2 };
+      var sorted = byDate.slice().sort(function (a, b) {
+        var da = window.NL_DATEINFO(a).sortKey, db = window.NL_DATEINFO(b).sortKey;
+        if (da !== db) return da - db;
+        var pa = catPriority[a.cat] != null ? catPriority[a.cat] : 99;
+        var pb = catPriority[b.cat] != null ? catPriority[b.cat] : 99;
+        return pa - pb;
+      });
+      var dateGroups = {};
+      var dateKeys = [];
+      sorted.forEach(function (l) {
+        var di = window.NL_DATEINFO(l);
+        var key = di.dm || 'sem-data';
+        if (!dateGroups[key]) { dateGroups[key] = { lots: [], info: di }; dateKeys.push(key); }
+        dateGroups[key].lots.push(l);
+      });
+      var featHtml = '';
+      dateKeys.forEach(function (key) {
+        var g = dateGroups[key];
+        var di = g.info;
+        var label = di.weekday ? di.weekday + ', ' + di.date + ' às ' + di.time : key;
+        var show = g.lots.slice(0, 8);
+        featHtml += '<div class="lots-day-group">' +
+          '<h2 class="lots-day-group__title">' +
+          '<span class="lots-day-group__date">' + label + '</span>' +
+          '<span class="lots-day-group__badge">' + g.lots.length + ' lotes</span>' +
+          '</h2>' +
+          '<div class="lot-grid lot-grid--4">' + show.map(card).join('') + '</div>';
+        if (g.lots.length > 8) {
+          featHtml += '<div style="text-align:center;margin-top:1rem">' +
+            '<a class="btn btn--ghost" href="lotes.html?date=' + di.dm + '">Ver todos do dia ' + di.dm + ' (' + g.lots.length + ' lotes) →</a></div>';
+        }
+        featHtml += '</div>';
+      });
+      grid.innerHTML = featHtml;
+    }
 
-    // Seções por categoria (apenas categorias com 2+ lotes)
+    if (window.NLTimers) window.NLTimers.scan();
+
+    // Seções por categoria — carregamento lazy via IntersectionObserver
     var catWrap = document.getElementById('cat-sections');
     if (!catWrap) return;
 
-    // Agrupar por categoria
     var groups = {};
-    byDate.forEach(function (l) {
-      (groups[l.cat] = groups[l.cat] || []).push(l);
-    });
-
-    // Ordem de exibição: categorias com mais lotes primeiro
+    byDate.forEach(function (l) { (groups[l.cat] = groups[l.cat] || []).push(l); });
+    var catPri = { carro: 0, moto: 1, pesado: 2 };
     var catOrder = Object.keys(groups).sort(function (a, b) {
-      return groups[b].length - groups[a].length;
+      var pa = catPri[a] != null ? catPri[a] : 99;
+      var pb = catPri[b] != null ? catPri[b] : 99;
+      return pa - pb || groups[b].length - groups[a].length;
     });
 
-    var html = '';
+    var placeholders = '';
     var alt = false;
     catOrder.forEach(function (cat) {
-      var items = groups[cat];
-      if (items.length < 2) return; // só exibe categorias com 2+ lotes
-      var meta = CAT_LABEL[cat] || { label: cat, icon: '', href: 'lotes.html?cat=' + cat, promo: '' };
-      var show = items.slice(0, 8);
-      var total = items.length;
-
-      html += '<section class="section' + (alt ? ' section--alt' : '') + '" id="cat-' + cat + '">' +
-        '<div class="container">' +
-        '<div class="section__head">' +
-        '<h2>' + meta.label + '</h2>' +
-        '<a class="link" href="' + meta.href + '">Ver todos (' + total + ') →</a>' +
-        '</div>';
-
-      if (meta.promo) {
-        html += '<p class="cat-section__sub">' + meta.promo + '</p>';
-      }
-
-      html += '<div class="lot-grid lot-grid--4">' + show.map(card).join('') + '</div>';
-
-      if (total > 4) {
-        html += '<div style="text-align:center;margin-top:1.5rem">' +
-          '<a class="btn btn--ghost" href="' + meta.href + '">Ver mais ' + meta.label.toLowerCase() + ' (' + (total - 4) + ' restantes) →</a>' +
-          '</div>';
-      }
-
-      html += '</div></section>';
+      if ((groups[cat] || []).length < 2) return;
+      placeholders += '<div class="cat-lazy" data-cat="' + cat + '" data-alt="' + alt + '" style="min-height:200px"></div>';
       alt = !alt;
     });
+    catWrap.innerHTML = placeholders;
 
-    catWrap.innerHTML = html;
-    if (window.NLTimers) window.NLTimers.scan();
+    function renderCat(el) {
+      var cat = el.getAttribute('data-cat');
+      var isAlt = el.getAttribute('data-alt') === 'true';
+      var items = groups[cat]; if (!items) return;
+      var meta = CAT_LABEL[cat] || { label: cat, href: 'lotes.html?cat=' + cat, promo: '' };
+      var show = items.slice(0, 12);
+      var total = items.length;
+      var h = '<section class="section' + (isAlt ? ' section--alt' : '') + '" id="cat-' + cat + '">' +
+        '<div class="container"><div class="section__head"><h2>' + meta.label + '</h2>' +
+        '<a class="link" href="' + meta.href + '">Ver todos (' + total + ') →</a></div>';
+      if (meta.promo) h += '<p class="cat-section__sub">' + meta.promo + '</p>';
+      h += '<div class="lot-carousel">' + show.map(card).join('') + '</div>';
+      if (total > 12) h += '<div style="text-align:center;margin-top:1rem"><a class="btn btn--ghost" href="' + meta.href + '">Ver mais ' + meta.label.toLowerCase() + ' (' + (total - 12) + ' restantes) →</a></div>';
+      h += '</div></section>';
+      var temp = document.createElement('div');
+      temp.innerHTML = h;
+      var sec = temp.firstElementChild;
+      el.parentNode.replaceChild(sec, el);
+      if (window.NLTimers) window.NLTimers.scan();
+    }
+
+    if ('IntersectionObserver' in window) {
+      var obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { obs.unobserve(e.target); renderCat(e.target); }
+        });
+      }, { rootMargin: '300px' });
+      Array.prototype.forEach.call(catWrap.querySelectorAll('.cat-lazy'), function (el) { obs.observe(el); });
+    } else {
+      Array.prototype.forEach.call(catWrap.querySelectorAll('.cat-lazy'), renderCat);
+    }
   });
 })();
 

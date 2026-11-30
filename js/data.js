@@ -6,6 +6,8 @@ window.NL_HYDRATE = function (lots) {
     var l = lots[i];
     if (l._h) continue;
     if (!l.catLabel) l.catLabel = _CAT_LABELS[l.cat] || l.cat;
+    if (!l.auctionTime) l.auctionTime = '10:00';
+    if (!l.ends) l.ends = '+30d 6h';
     if (!l.bids) l.bids = 0;
     if (!l.basePrice) l.basePrice = l.price;
     if (!l.km) l.km = 'Não informado';

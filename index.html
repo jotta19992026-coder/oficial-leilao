@@ -7,15 +7,37 @@
   <meta name="description" content="Leilão Oficial: leilões online de veículos, motos, utilitários e náuticos. Lances abertos, lotes verificados e atendimento transparente.">
   <link rel="icon" type="image/png" href="favicon.png?v=99">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=99">
-  <style>.page-loader{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .4s}.page-loader.is-hidden{opacity:0;pointer-events:none}.page-loader__dot{width:10px;height:10px;border-radius:50%;background:#1e4f8f;animation:lp 1.2s ease-in-out infinite}.page-loader__dot:nth-child(2){animation-delay:.2s}.page-loader__dot:nth-child(3){animation-delay:.4s}@keyframes lp{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}</style>
+  <style>
+    .page-loader{position:fixed;inset:0;z-index:9999;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;transition:opacity .4s}.page-loader.is-hidden{opacity:0;pointer-events:none}.page-loader__dot{width:10px;height:10px;border-radius:50%;background:#1e4f8f;animation:lp 1.2s ease-in-out infinite}.page-loader__dot:nth-child(2){animation-delay:.2s}.page-loader__dot:nth-child(3){animation-delay:.4s}@keyframes lp{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}
+    :root{--white:#fff;--navy:#0C2D57;--brand:#1e4f8f;--brand-600:#163c6b;--ink:#16202e;--muted:#5d6b7d;--line:#e7ebf1;--bg-alt:#f5f8fb;--radius:0px;--shadow:0 10px 30px rgba(12,45,87,.08);--maxw:1480px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font-family:"Inter",system-ui,-apple-system,sans-serif;line-height:1.55}
+    .container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 clamp(16px,1.8vw,32px)}
+    .header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+    .header__inner{display:flex;align-items:center;gap:1.75rem;height:88px}
+    .brand{display:flex;align-items:center;gap:.6rem;flex:0 0 auto}.brand__logo{height:40px;width:auto;display:block}.header .brand__logo{height:58px}
+    .banners{position:relative;display:grid;overflow:hidden}
+    .section{padding:2.2rem 0}.section--alt{background:var(--bg-alt)}
+    .lot-grid{display:grid;gap:1rem}.lot-grid--4{grid-template-columns:repeat(5,1fr)}
+    @media(max-width:1280px){.lot-grid--4{grid-template-columns:repeat(4,1fr)}}
+    @media(max-width:1024px){.lot-grid--4{grid-template-columns:repeat(3,1fr)}}
+    @media(max-width:760px){.lot-grid--4{grid-template-columns:repeat(2,1fr)}}
+    @media(max-width:480px){.lot-grid--4{grid-template-columns:repeat(2,1fr);gap:.7rem}}
+    .lot-carousel{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:.5rem}
+    .lot-carousel .lot{flex:0 0 calc(20% - .8rem);min-width:0;scroll-snap-align:start}
+    @media(max-width:1280px){.lot-carousel .lot{flex:0 0 calc(25% - .75rem)}}
+    @media(max-width:1024px){.lot-carousel .lot{flex:0 0 calc(33.333% - .67rem)}}
+    @media(max-width:480px){.lot-carousel .lot{flex:0 0 calc(50% - .5rem)}}
+  </style>
   <link rel="preconnect" href="https://srxtmyhcfncscjvyibhg.supabase.co" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="script" href="js/lots-data.js?v=100" crossorigin>
   <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js" crossorigin>
-  <link rel="stylesheet" href="css/styles.css?v=99">
-  <link rel="preload" as="image" href="images/banner-bradesco-mobile.webp?v=99" imagesrcset="images/banner-bradesco-mobile.webp?v=99 780w, images/banner-bradesco-mobile-2x.webp?v=99 1560w" imagesizes="100vw" media="(max-width:560px)" fetchpriority="high">
-  <link rel="preload" as="image" href="images/banner-bradesco.webp?v=99" imagesrcset="images/banner-bradesco.webp?v=99 1140w, images/banner-bradesco-2x.webp?v=99 2280w" imagesizes="100vw" media="(min-width:561px)" fetchpriority="high">
+  <link rel="stylesheet" href="css/styles.css?v=100" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="css/styles.css?v=100"></noscript>
+  <link rel="preload" as="image" href="images/banner-bradesco-mobile.webp?v=100" imagesrcset="images/banner-bradesco-mobile.webp?v=100 780w, images/banner-bradesco-mobile-2x.webp?v=100 1560w" imagesizes="100vw" media="(max-width:560px)" fetchpriority="high">
+  <link rel="preload" as="image" href="images/banner-bradesco.webp?v=100" imagesrcset="images/banner-bradesco.webp?v=100 1140w, images/banner-bradesco-2x.webp?v=100 2280w" imagesizes="100vw" media="(min-width:561px)" fetchpriority="high">
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
 </head>
@@ -121,14 +143,10 @@
   <section class="section section--alt">
     <div class="container">
       <div class="section__head">
-        <h2>Lotes em destaque</h2>
-        <div class="slider-ctrl">
-          <button class="slider-ctrl__btn" id="lots-prev" aria-label="Lotes anteriores">‹</button>
-          <button class="slider-ctrl__btn" id="lots-next" aria-label="Próximos lotes">›</button>
-          <a class="link" href="lotes.html">Ver todos →</a>
-        </div>
+        <h2>Lotes por dia de leilão</h2>
+        <a class="link" href="lotes.html">Ver todos os lotes →</a>
       </div>
-      <div class="lot-slider__track" id="featured-grid"></div>
+      <div id="featured-grid"></div>
     </div>
   </section>
 
@@ -214,17 +232,18 @@
 
   <div id="site-footer"></div>
 
-  <script defer src="js/data.js?v=99"></script>
+  <script defer src="js/lots-data.js?v=100"></script>
+  <script defer src="js/data.js?v=100"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
-  <script defer src="js/supabase.js?v=99"></script>
-  <script defer src="js/auth.js?v=99"></script>
-  <script defer src="js/demo.js?v=99"></script>
-  <script defer src="js/store.js?v=99"></script>
-  <script defer src="js/site.js?v=99"></script>
-  <script defer src="js/timers.js?v=99"></script>
-  <script defer src="js/card.js?v=99"></script>
-  <script defer src="js/index.js?v=99"></script>
-  <script defer src="js/banners.js?v=99"></script>
-  <script defer src="js/loader.js?v=99"></script>
+  <script defer src="js/supabase.js?v=100"></script>
+  <script defer src="js/auth.js?v=100"></script>
+  <script defer src="js/demo.js?v=100"></script>
+  <script defer src="js/store.js?v=100"></script>
+  <script defer src="js/site.js?v=100"></script>
+  <script defer src="js/timers.js?v=100"></script>
+  <script defer src="js/card.js?v=100"></script>
+  <script defer src="js/index.js?v=100"></script>
+  <script defer src="js/banners.js?v=100"></script>
+  <script defer src="js/loader.js?v=100"></script>
 </body>
 </html>

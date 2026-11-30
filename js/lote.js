@@ -72,10 +72,6 @@
     '<div class="container">' +
     '<nav class="crumbs"><a href="index.html">Início</a> / <a href="lotes.html">Lotes</a> / <span>Lote ' + lot.n + '</span></nav>' +
     '<div class="detail">' +
-      '<div class="detail__media">' +
-        '<div class="gallery gallery--' + lot.media + '"><img class="gallery__img" id="d-main" fetchpriority="high" src="' + photos[0] + '" alt="' + lot.title + '"><span class="lot__tag">Lote ' + lot.n + '</span><button class="gallery__nav gallery__nav--prev" aria-label="Foto anterior" title="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button class="gallery__nav gallery__nav--next" aria-label="Próxima foto" title="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
-        '<div class="thumbs" id="d-thumbs">' + thumbs + '</div>' +
-      '</div>' +
       '<div class="detail__info">' +
         '<span class="chip is-active">' + lot.catLabel + '</span>' + liveBadge +
         '<h1>' + lot.title + '</h1>' +
@@ -151,6 +147,10 @@
             '<tbody id="bid-history"></tbody></table>' +
           '</div>' +
         '</div>' +
+      '</div>' +
+      '<div class="detail__media">' +
+        '<div class="gallery gallery--' + lot.media + '"><img class="gallery__img" id="d-main" fetchpriority="high" src="' + photos[0] + '" alt="' + lot.title + '"><span class="lot__tag">Lote ' + lot.n + '</span><button class="gallery__nav gallery__nav--prev" aria-label="Foto anterior" title="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><button class="gallery__nav gallery__nav--next" aria-label="Próxima foto" title="Próxima foto"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>' +
+        '<div class="thumbs" id="d-thumbs">' + thumbs + '</div>' +
       '</div>' +
     '</div>' +
     '<div class="detail__desc"><h2>Descrição</h2>' +

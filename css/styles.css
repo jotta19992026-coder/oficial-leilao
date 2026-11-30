@@ -20,7 +20,7 @@
   --bg-alt:#f5f8fb;
   --radius:0px;
   --shadow:0 10px 30px rgba(12,45,87,.08);
-  --maxw:1320px;
+  --maxw:1480px;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -32,17 +32,17 @@ body{
 h1,h2,h3,h4,.brand__name{font-family:"Sora",system-ui,sans-serif;line-height:1.15}
 a{color:inherit;text-decoration:none}
 img{max-width:100%;display:block}
-.container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 clamp(18px,2.2vw,40px)}
+.container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 clamp(16px,1.8vw,32px)}
 
 /* Botões */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
-  font-weight:600;font-size:.95rem;padding:.7rem 1.2rem;border-radius:0;
+  font-weight:600;font-size:.88rem;padding:.55rem 1rem;border-radius:0;
   border:1px solid transparent;cursor:pointer;transition:.18s ease;white-space:nowrap}
 .btn--primary{background:var(--brand);color:#fff}
 .btn--primary:hover{background:var(--brand-600)}
 .btn--ghost{background:transparent;border-color:var(--line);color:var(--navy)}
 .btn--ghost:hover{border-color:var(--navy);color:var(--navy)}
-.btn--block{width:100%;margin-top:.8rem}
+.btn--block{width:100%;margin-top:.5rem}
 .btn--bid{background:#25D366;border-color:#25D366;color:#fff;border-radius:999px}
 .btn--bid:hover{background:#1EBE5D;border-color:#1EBE5D}
 .lot__body .btn{background:var(--brand);color:#fff;border-color:var(--brand)}
@@ -191,7 +191,7 @@ img{max-width:100%;display:block}
 
 
 /* Hero */
-.hero{position:relative;padding:48px 0 40px;overflow:hidden}
+.hero{position:relative;padding:2.2rem 0 2rem;overflow:hidden}
 .hero::before{content:"";position:absolute;inset:0;background:url('images/banner-bradesco.webp') center/cover no-repeat;opacity:.08}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.92),rgba(240,244,248,.88))}
 .hero__inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr;gap:1rem;align-items:center}
@@ -213,21 +213,32 @@ img{max-width:100%;display:block}
 
 /* Contadores */
 .stats{background:var(--navy);color:#fff}
-.stats__grid{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;padding:28px 20px}
+.stats__grid{display:grid;grid-template-columns:repeat(6,1fr);gap:.8rem;padding:1.2rem 0}
 .stat{text-align:center}
 .stat strong{display:block;font-family:"Sora";font-size:1.9rem;color:#fff}
 .stat span{font-size:.85rem;color:#a9bbd4}
 
 /* Seções */
-.section{padding:64px 0}
+.section{padding:2.2rem 0}
 .section--alt{background:var(--bg-alt)}
-.cat-section__sub{color:var(--muted);font-size:1rem;margin:-.8rem 0 1.6rem;max-width:620px}
-.lot-grid--4{display:grid;grid-template-columns:repeat(4,1fr);gap:1.4rem}
+.cat-section__sub{color:var(--muted);font-size:.9rem;margin:-.5rem 0 .8rem;max-width:620px}
+.lot-grid--4{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;align-items:start}
+@media(max-width:1280px){.lot-grid--4{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:1024px){.lot-grid--4{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:760px){.lot-grid--4{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:480px){.lot-grid--4{grid-template-columns:1fr}}
-.section__head{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1.8rem;flex-wrap:wrap}
-.section__head h2{font-size:1.8rem;color:var(--navy);margin:0}
+@media(max-width:480px){.lot-grid--4{grid-template-columns:repeat(2,1fr);gap:.7rem}}
+/* Carrossel horizontal para seções de categoria na home */
+.lot-carousel{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:.5rem;scrollbar-width:thin;scrollbar-color:var(--line) transparent;align-items:flex-start}
+.lot-carousel::-webkit-scrollbar{height:5px}
+.lot-carousel::-webkit-scrollbar-thumb{background:var(--line);border-radius:5px}
+.lot-carousel::-webkit-scrollbar-track{background:transparent}
+.lot-carousel .lot{flex:0 0 calc(20% - .8rem);min-width:0;scroll-snap-align:start}
+@media(max-width:1280px){.lot-carousel .lot{flex:0 0 calc(25% - .75rem)}}
+@media(max-width:1024px){.lot-carousel .lot{flex:0 0 calc(33.333% - .67rem)}}
+@media(max-width:760px){.lot-carousel .lot{flex:0 0 calc(50% - .5rem)}}
+@media(max-width:480px){.lot-carousel .lot{flex:0 0 calc(50% - .5rem)}}
+.section__head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.section__head h2{font-size:1.5rem;color:var(--navy);margin:0}
 .link{color:var(--brand-600);font-weight:600}
 
 /* Eventos / próximos leilões */
@@ -258,18 +269,18 @@ img{max-width:100%;display:block}
 .lot{background:#fff;border:1px solid #c5cdd8;border-bottom:3px solid #a3b1c2;border-radius:10px;overflow:hidden;
   display:flex;flex-direction:column;transition:.18s;
   box-shadow:0 2px 0 #b0bcc9,0 4px 12px rgba(12,45,87,.10);
-  content-visibility:auto;contain-intrinsic-size:auto 420px}
+  content-visibility:auto;contain-intrinsic-size:auto 300px}
 .lot:hover{transform:translateY(-4px);box-shadow:0 4px 0 #96a5b8,0 8px 24px rgba(12,45,87,.15)}
-.lot__media{position:relative;aspect-ratio:4/3;overflow:hidden;background:linear-gradient(135deg,#d9dde3,#eef1f5)}
-.lot__img{width:100%;height:100%;object-fit:contain;display:block}
+.lot__media{position:relative;aspect-ratio:16/10;overflow:hidden;background:linear-gradient(135deg,#d9dde3,#eef1f5)}
+.lot__img{width:100%;height:100%;object-fit:cover;display:block}
 .lot__tag{position:absolute;top:.7rem;left:.7rem;background:rgba(255,255,255,.95);color:var(--navy);
   font-weight:700;font-size:.75rem;padding:.25rem .6rem;border-radius:6px}
-.lot__body{padding:1rem;display:flex;flex-direction:column;flex:1}
-.lot__body h3{font-size:1rem;margin:0 0 .3rem;color:var(--navy)}
-.lot__head{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
+.lot__body{padding:.7rem .8rem;display:flex;flex-direction:column;flex:1}
+.lot__body h3{font-size:.9rem;margin:0 0 .2rem;color:var(--navy);line-height:1.25}
+.lot__head{display:flex;align-items:flex-start;justify-content:space-between;gap:.3rem}
 .lot__head h3{min-width:0}
 /* Selo de patrocinadores ("Bancos e Financeiras"): 6 logos + cópia do 1º, deslizando para o lado em loop (15 s) */
-.sponsor{display:inline-block;flex:0 0 auto;width:48px;height:48px;overflow:hidden;background:transparent;
+.sponsor{display:inline-block;flex:0 0 auto;width:36px;height:36px;overflow:hidden;background:transparent;
   border:none;border-radius:0;vertical-align:middle}
 .sponsor__track{display:flex;width:700%;height:100%;animation:sponsorSlide 15s infinite}
 .sponsor__img{flex:0 0 14.2857%;width:14.2857%;height:100%;object-fit:contain;display:block}
@@ -319,10 +330,10 @@ img{max-width:100%;display:block}
   .mapsec__card{grid-template-columns:1fr;gap:1.1rem}
   .mapsec__map iframe{height:260px}
 }
-.lot__status{color:var(--brand-600);font-weight:600;font-size:.82rem;margin:0 0 .7rem}
-.lot__row{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
-.lot__price{font-family:"Sora";font-weight:700;font-size:1.15rem;color:var(--ink)}
-.lot__timer{font-size:.78rem;font-weight:600;color:#fff;background:var(--navy);padding:.2rem .5rem;border-radius:6px}
+.lot__status{color:var(--brand-600);font-weight:600;font-size:.78rem;margin:0 0 .4rem}
+.lot__row{display:flex;align-items:center;justify-content:space-between;margin-top:.2rem;gap:.4rem}
+.lot__price{font-family:"Sora";font-weight:700;font-size:1.05rem;color:var(--ink)}
+.lot__timer{font-size:.72rem;font-weight:600;color:#fff;background:var(--navy);padding:.15rem .4rem;border-radius:6px}
 
 /* Como funciona */
 .steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(4,1fr);gap:1.2rem}
@@ -433,10 +444,11 @@ img{max-width:100%;display:block}
 .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:2rem 0}
 
 /* Detalhe do lote */
-.detail{display:grid;grid-template-columns:1.1fr .9fr;gap:2rem;margin:1rem 0 2rem;align-items:start}
+.detail{display:grid;grid-template-columns:.9fr 1.1fr;gap:1.5rem;margin:1rem 0 2rem;align-items:start}
 .detail>*{min-width:0}
-/* Coluna direita: card fixo que acompanha o scroll */
-.detail__info{position:sticky;top:88px;max-height:calc(100vh - 108px);overflow-y:auto;padding-right:4px}
+/* Coluna esquerda: info (ordem 1) | Coluna direita: imagens (ordem 2) */
+.detail__info{order:1;position:sticky;top:88px;max-height:calc(100vh - 108px);overflow-y:auto;padding-right:4px}
+.detail__media{order:2}
 .detail__info::-webkit-scrollbar{width:4px}
 .detail__info::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
 /* Histórico de lances inline no card fixo */
@@ -570,7 +582,7 @@ img{max-width:100%;display:block}
 .editalbox__list li:last-child{border-bottom:0;padding-bottom:0}
 .editalbox__list strong{color:var(--navy);text-align:right;min-width:0;overflow-wrap:anywhere}
 .editalbox .muted{margin:.6rem 0 0}
-.detail__desc{max-width:760px;margin-bottom:2rem}
+.detail__desc{grid-column:1/-1;max-width:100%;margin-bottom:2rem}
 .detail__desc h2{color:var(--navy);font-size:1.3rem}
 .muted{color:var(--muted);font-size:.85rem}
 
@@ -615,9 +627,9 @@ img{max-width:100%;display:block}
 
 @media (max-width:860px){
   .detail{grid-template-columns:1fr}
+  .detail__media{order:1}
+  .detail__info{order:2;position:static;max-height:none;overflow-y:visible}
   .account{grid-template-columns:1fr}
-  /* No mobile: card deixa de ser sticky e usa altura livre */
-  .detail__info{position:static;max-height:none;overflow-y:visible}
   .detail__history-scroll{max-height:280px}
 }
 
@@ -722,8 +734,8 @@ img{max-width:100%;display:block}
 /* ---- Blocos estruturais (referência, identidade Leilão Oficial) ---- */
 
 /* Localizar ofertas (home) */
-.finder{background:var(--bg-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:30px 0}
-.finder__card{background:#fff;border:1px solid #c5cdd8;border-bottom:3px solid #a3b1c2;border-radius:10px;box-shadow:0 2px 0 #b0bcc9,0 4px 12px rgba(12,45,87,.10);padding:1.4rem 1.5rem}
+.finder{background:var(--bg-alt);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:1.2rem 0}
+.finder__card{background:#fff;border:1px solid #c5cdd8;border-bottom:3px solid #a3b1c2;border-radius:10px;box-shadow:0 2px 0 #b0bcc9,0 4px 12px rgba(12,45,87,.10);padding:1rem 1.2rem}
 .finder__card h2{margin:0 0 1rem;color:var(--navy);font-size:1.25rem}
 .finder .search{margin:0;box-shadow:none;max-width:none}
 .finder__opts{display:flex;gap:1.6rem;flex-wrap:wrap;align-items:center;margin-top:1rem}
@@ -757,6 +769,12 @@ a.stat:hover{background:rgba(255,255,255,.08)}
 .filters-side select{width:100%}
 @media (max-width:860px){.lots-layout{grid-template-columns:1fr}.filters-side{position:static}}
 
+/* Agrupamento por dia de leilão */
+.lots-day-group{margin-bottom:1.4rem}
+.lots-day-group__title{display:flex;align-items:center;gap:.6rem;margin:0 0 .8rem;padding-bottom:.5rem;border-bottom:2px solid var(--brand);color:var(--navy);font-size:1.05rem;flex-wrap:wrap}
+.lots-day-group__date{flex:1 1 auto}
+.lots-day-group__badge{background:var(--brand);color:#fff;font-size:.75rem;font-weight:700;padding:.25rem .7rem;border-radius:20px;white-space:nowrap}
+
 /* Histórico de lances (página do lote) */
 .detail__history{max-width:760px;margin:0 0 2rem}
 .detail__history h2{color:var(--navy);font-size:1.3rem;margin:0 0 .8rem}
@@ -784,12 +802,27 @@ a.stat:hover{background:rgba(255,255,255,.08)}
   .lot__media .lot__img{transition:opacity .3s ease}
   .lot:hover .lot__img,.lot__img.is-swapping{transform:none}
 }
-.lot__facts{list-style:none;padding:0;margin:.3rem 0 .7rem;display:grid;gap:.2rem}
-.lot__facts li{display:flex;justify-content:space-between;gap:.6rem;font-size:.8rem;color:var(--muted)}
+.lot__facts{list-style:none;padding:0;margin:.15rem 0 .4rem;display:grid;gap:.1rem}
+.lot__facts li{display:flex;justify-content:space-between;gap:.4rem;font-size:.75rem;color:var(--muted);line-height:1.3}
 .lot__facts strong{color:var(--navy);font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:60%}
-@media(max-width:480px){.lot__facts li span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:38%}.lot__facts strong{max-width:58%}}
-.lot__pricewrap{display:flex;flex-direction:column;line-height:1.1}
-.lot__pricelabel{font-size:.72rem;color:var(--muted);font-weight:500}
+@media(max-width:480px){
+  .lot__body{padding:.6rem}
+  .lot__body h3{font-size:.82rem;margin:0 0 .2rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .lot__tag{top:.4rem;left:.4rem;font-size:.65rem;padding:.15rem .4rem}
+  .lot__price{font-size:.95rem}
+  .lot__timer{font-size:.68rem;padding:.15rem .35rem}
+  .lot__status{font-size:.72rem;margin:0 0 .4rem}
+  .lot__meta{font-size:.72rem}
+  .lot__facts{display:none}
+  .lot__cat{bottom:.4rem;left:.4rem;font-size:.6rem;padding:.15rem .4rem}
+  .lot__badge{top:.4rem;right:.4rem;font-size:.6rem;padding:.15rem .4rem}
+  .lot__live{bottom:.4rem;left:.4rem;font-size:.6rem;padding:.15rem .35rem}
+  .lot__head .sponsor{width:32px;height:32px}
+  .lots-day-group__title{font-size:1rem;flex-wrap:wrap;gap:.4rem}
+  .lots-day-group__badge{font-size:.72rem;padding:.15rem .5rem}
+}
+.lot__pricewrap{display:flex;flex-direction:column;line-height:1}
+.lot__pricelabel{font-size:.68rem;color:var(--muted);font-weight:500}
 .lot--closed{opacity:.72}
 .lot--closed .lot__img{filter:grayscale(.4)}
 .auction-block__date{color:var(--brand-600);font-weight:700;font-size:.9rem;margin-right:auto}

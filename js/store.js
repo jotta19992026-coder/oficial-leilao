@@ -86,7 +86,7 @@
   }
 
   function fetchLots() {
-    return supa.from('lots').select(LOT_COLUMNS).eq('status', 'published').gte('price', 20000).order('id')
+    return supa.from('lots').select(LOT_COLUMNS).eq('status', 'published').order('id')
       .then(function (r) {
         if (r.error) throw r.error;
         return r.data.map(fromRow);
