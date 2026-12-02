@@ -5,7 +5,10 @@
   if (!root) return;
 
   var id = parseInt(new URLSearchParams(location.search).get('id'), 10);
-  (window.NLStore ? window.NLStore.ready : Promise.resolve()).then(function () { render(); });
+  (window.NLStore ? window.NLStore.ready : Promise.resolve()).then(function () {
+    if (window.NLAuth && window.NLAuth.current() && window.NLAuth.profile) window.NLAuth.profile();
+    render();
+  });
 
   function render() {
   var lot = window.NLStore ? window.NLStore.lot(id)
@@ -120,6 +123,7 @@
               '<p class="bidbox__note" id="d-note"></p>'
           ) +
         '</div>' +
+        '<div id="d-winner-banner" hidden></div>' +
         (window.NL_EDITAL ? (function () {
           var ed = window.NL_EDITAL(lot);
           var rows = [
@@ -284,7 +288,7 @@
     tb.innerHTML = list.length
       ? list.map(function (b) {
           return '<tr><td>' + esc(b.userLabel) + '</td><td>' + window.NL_BRL(b.amount) + '</td><td>' +
-            new Date(b.time).toLocaleString('pt-BR') + '</td></tr>';
+            new Date(b.time).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '</td></tr>';
         }).join('')
       : '<tr><td colspan="3" class="muted">Ainda não há lances para este lote. Seja o primeiro.</td></tr>';
   }
@@ -505,6 +509,25 @@
     }, 20000);
   }
   loadHistory();
+  // Banner de arrematação: se o admin confirmou este usuário como vencedor.
+  (function checkWinner() {
+    var banner = document.getElementById('d-winner-banner');
+    if (!banner || !lot.winner_id) return;
+    var u = window.NLAuth && window.NLAuth.current();
+    if (!u) return;
+    function show() {
+      var p = window.NLAuth._profile;
+      if (!p) return;
+      if (lot.winner_id === u.id) {
+        banner.hidden = false;
+        banner.className = 'bidbox__winner';
+        banner.innerHTML = '<strong>Parabéns! Você arrematou este lote por ' + window.NL_BRL(lot.winner_amount || lot.price) + '.</strong>' +
+          '<br>Entre em contato para combinar a retirada e o pagamento.';
+      }
+    }
+    if (window.NLAuth._profile) show();
+    else if (window.NLAuth.profile) window.NLAuth.profile().then(show);
+  })();
   // Simulação do painel (mesmo navegador): preço e histórico se atualizam sozinhos.
   setInterval(function () {
     if (window.NLStore.simActive && window.NLStore.simActive()) {
@@ -519,6 +542,10 @@
     if (window.NLAuth && !window.NLAuth.current()) {
       note.textContent = 'Você precisa entrar na sua conta para dar lances.';
       setTimeout(function () { location.href = 'login.html?next=' + encodeURIComponent('lote.html?id=' + lot.id); }, 1200);
+      return;
+    }
+    if (window.NLAuth && window.NLAuth._profile && window.NLAuth._profile.approved === false && window.NLAuth._profile.role !== 'admin') {
+      note.innerHTML = 'Sua conta não está liberada para lances. <a href="minha-conta.html" style="color:var(--accent);text-decoration:underline">Envie o documento (RG ou CNH)</a> para liberar.';
       return;
     }
     var amount = amountValue();

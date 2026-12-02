@@ -6,7 +6,8 @@
 // Os dados vivem só neste navegador (localStorage); NADA é gravado no Supabase. As páginas
 // públicas leem esse registro e mostram os lances fictícios neste MESMO navegador — visitantes
 // reais em outros dispositivos não veem nada inventado (lance inventado exibido a arrematante
-// real é fraude — lance de reserva), e o lance real sempre vence quando for maior.
+// real é fraude — lance de reserva). Lances fictícios NUNCA superam lances reais: quando um
+// lote recebe lance real, o fictício para abaixo e o líder real prevalece sempre.
 (function () {
   'use strict';
 
@@ -22,6 +23,10 @@
     ['Rua Lacerda Franco', 'Salesópolis/SP'], ['Av. Miguel Ignácio Curi', 'São Paulo/SP'],
     ['Rua Tuiuti', 'São Paulo/SP'], ['Av. Vereador Moisés Fernandes', 'Ferraz de Vasconcelos/SP']
   ];
+
+  function nowBR() {
+    return new Date(Date.now() - Math.floor(Math.random() * 30000)).toISOString();
+  }
 
   var wired = false;      // painel do simulador presente no HTML
   var ready = false;      // admin confirmado; pode chamar o render do painel
@@ -155,6 +160,7 @@
             id: Number(l.id), n: l.n, title: l.title, auction: l.auction_label || '', status: l.status,
             basePrice: base,
             price: l.current_price != null ? Number(l.current_price) : base,
+            realPrice: l.current_price != null ? Number(l.current_price) : null,
             increment: Number(l.increment) || Math.max(100, Math.round(base * 0.01 / 100) * 100),
             endsAt: Date.parse(l.ends_at)
           };
@@ -270,21 +276,26 @@
     if (!who) return;
 
     // Valor: primeiro lance supera o lance atual real do lote; depois sobe 1–2 incrementos.
-    // Nunca passa do teto de 70% acima do preço inicial.
+    // Nunca passa do teto de 70% acima do preço inicial, e NUNCA supera lances reais.
     var step = meta.increment || 100;
     var cap = capFor(meta.basePrice, step);
     var current = leader ? (Number(leader.amount) || 0)
       : Math.max(Number(meta.basePrice) || 0, Number(lot.price) || 0);
     meta.cap = cap;
     if (cap && current >= cap) { meta.capped = true; return; }
+    // Lances fictícios nunca superam lances reais: se o lote tem current_price
+    // real (lance de arrematante verdadeiro), o fictício não pode igualar nem passar.
+    var realCur = lot.realPrice;
+    if (realCur != null && current >= realCur) { meta.capped = true; return; }
     var amount = leader
       ? current + step * (Math.random() < 0.25 ? 2 : 1)
       : current;
     if (cap && amount > cap) amount = cap;
+    if (realCur != null && amount >= realCur) { meta.capped = true; return; }
     if (leader && amount <= current) { meta.capped = true; return; }
 
     state.seq++;
-    var now = new Date().toISOString();
+    var now = nowBR();
     state.bids.push({
       id: 'simb-' + state.seq, sim: true, lot_id: lot.id, user_id: who.id, amount: amount,
       status: 'active', created_at: now,
@@ -333,11 +344,16 @@
       return real.lots().then(function (rows) {
         return rows.map(function (l) {
           var s = state.leaders[l.id];
-          // Dados reais vencem quando o lance real é maior que o fictício.
-          if (!s || (Number(l.price) || 0) > (Number(s.amount) || 0)) return l;
+          if (!s) return l;
+          var realP = Number(l.price) || 0;
+          var simP = Number(s.amount) || 0;
+          var meta = state.lots[l.id];
+          // Lances reais existem: fictício só supera com override manual.
+          if (realP > (Number(l.basePrice) || 0) && !(meta && meta.manualOverride)) return l;
+          if (simP <= realP) return l;
           var c = {};
           for (var k in l) c[k] = l[k];
-          c.price = Number(s.amount);
+          c.price = simP;
           c.bids = (l.bids || 0) + ((state.lots[l.id] && state.lots[l.id].simBids) || 0);
           return c;
         });
@@ -348,7 +364,9 @@
       return real.leaders().then(function (map) {
         Object.keys(state.leaders).forEach(function (id) {
           var s = state.leaders[id], r = map[id];
-          if (!r || (Number(r.amount) || 0) < (Number(s.amount) || 0)) map[id] = s;
+          var meta = state.lots[id];
+          if (!r) map[id] = s;
+          else if (meta && meta.manualOverride && (Number(s.amount) || 0) > (Number(r.amount) || 0)) map[id] = s;
         });
         return map;
       }, function () {
@@ -503,6 +521,13 @@
       if (wired) wireUI();
       return decorate(real);
     },
+    // Para o simulador sem apagar os dados (congelamento).
+    stop: function () {
+      state.on = false;
+      save();
+      schedule();
+      status();
+    },
     // Chamado pelo admin.js após confirmar o login de admin: libera re-renders e retoma o motor.
     markReady: function (renderFn) {
       poke = renderFn;
@@ -512,6 +537,41 @@
         if (!statusTimer) statusTimer = setInterval(status, 1000);
       }
       status();
+    },
+    // Lance fictício manual: ignora o teto automático e marca manualOverride no lote
+    // para que o preço fictício apareça mesmo quando há lances reais.
+    manualBid: function (lot, amount) {
+      if (!lot || !amount || amount <= 0) return false;
+      if (!state.bidders.length) topUpBidders();
+      var meta = state.lots[lot.id];
+      if (!meta) {
+        meta = state.lots[lot.id] = {
+          id: lot.id, n: lot.n, title: lot.title, auction: lot.auction || '', endsAt: lot.endsAt || 0,
+          basePrice: lot.basePrice || 0, increment: lot.increment || 100, price: 0, simBids: 0
+        };
+      }
+      var who = state.bidders[Math.floor(Math.random() * state.bidders.length)];
+      if (!who) return false;
+      state.seq++;
+      var now = nowBR();
+      state.bids.push({
+        id: 'simb-' + state.seq, sim: true, manual: true, lot_id: lot.id, user_id: who.id, amount: amount,
+        status: 'active', created_at: now,
+        lots: { title: meta.title, n: meta.n },
+        profiles: { name: who.name, email: who.email, sim: true }
+      });
+      meta.price = amount;
+      meta.simBids++;
+      meta.manualOverride = true;
+      state.leaders[lot.id] = {
+        lot_id: lot.id, amount: amount, created_at: now, user_id: who.id, sim: true,
+        profiles: { id: who.id, name: who.name, email: who.email, cpf: who.cpf, phone: who.phone, address: who.address, sim: true }
+      };
+      who.bid_count++;
+      who.max_bid = Math.max(Number(who.max_bid) || 0, amount);
+      save();
+      pokeNow();
+      return true;
     },
     // Para testes: limpa tudo (mesmo efeito do botão "Limpar dados").
     reset: function () { state = freshState(); save(); schedule(); status(); pokeNow(); }

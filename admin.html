@@ -17,6 +17,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
   <link rel="stylesheet" href="css/styles.css?v=97">
+  <style>
+    .dialog{border:1px solid var(--border,#333);border-radius:12px;padding:1.5rem 2rem;max-width:860px;width:92vw;background:var(--card-bg,#1a1a1a);color:inherit;box-shadow:0 8px 32px rgba(0,0,0,.5)}
+    .dialog::backdrop{background:rgba(0,0,0,.6)}
+    .dialog__foot{margin-top:1rem;text-align:right}
+    .tag--winner{background:#22c55e;color:#fff;font-weight:600}
+    .tag--pending{background:#f59e0b;color:#000}
+  </style>
 </head>
 <body>
   <div class="admin-top">
@@ -57,6 +64,14 @@
         </label>
       </div>
       <p class="muted" id="auto-status">Atualização automática parada.</p>
+    </section>
+
+    <section class="panel panel--freeze" id="freeze-panel" style="background:#1e293b;border:2px solid #3b82f6;border-radius:12px;padding:1rem 1.5rem;margin-bottom:1.5rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.8rem">
+      <div>
+        <strong style="color:#93c5fd;font-size:1.05rem" id="freeze-label">Lances fictícios: verificando…</strong>
+        <p class="muted" style="margin:.2rem 0 0;font-size:.85rem" id="freeze-desc">Congele todos os lances fictícios para manter apenas os lances reais funcionando.</p>
+      </div>
+      <button class="btn btn--primary" type="button" id="freeze-btn" style="white-space:nowrap">Congelar</button>
     </section>
 
     <section class="kpis">
@@ -187,6 +202,16 @@
         </label>
       </div>
       <p class="muted" id="sim-status">Simulação parada — nenhum lance fictício no painel.</p>
+      <div class="sim-manual" style="margin-top:1rem;padding-top:1rem;border-top:1px solid rgba(0,0,0,.08)">
+        <h3 style="margin:0 0 .5rem">Lance fictício manual <small class="muted">(supera lance real)</small></h3>
+        <p class="muted" style="font-size:.85rem;margin:0 0 .5rem">Registra um lance fictício com o valor que você escolher — ignora o teto automático e pode superar lances reais. Use para controlar a aparência de um lote específico.</p>
+        <div class="grid-2" style="gap:.5rem;margin-bottom:.5rem">
+          <div class="field"><label for="sim-lot">Lote</label><select id="sim-lot"><option value="">Selecione…</option></select></div>
+          <div class="field"><label for="sim-amount">Valor do lance (R$)</label><input id="sim-amount" type="number" min="1" step="1" placeholder="Ex.: 50000"></div>
+        </div>
+        <button class="btn btn--primary btn--sm" id="sim-manual-bid" type="button">Dar lance fictício manual</button>
+        <p class="form__msg" id="sim-manual-msg"></p>
+      </div>
     </section>
 
     <section class="panel" id="views-panel">
@@ -246,7 +271,7 @@
       </section>
 
       <section class="panel" id="contract-panel">
-        <h2>Gerar contrato de arrematação</h2>
+        <h2>Gerar termo de arrematação</h2>
         <form id="form-contract" novalidate>
           <div class="field"><label for="k-client">Cliente</label><select id="k-client" required><option value="">Carregando clientes…</option></select></div>
           <div class="field"><label for="k-lot">Lote (lances deste cliente)</label><select id="k-lot" required><option value="">Selecione um cliente</option><option value="__manual">✎ Digitar o veículo manualmente</option></select></div>
@@ -261,9 +286,9 @@
           </div>
           <div class="field"><label for="k-comitente">Comitente / vendedor (banco, financeira ou proprietário)</label><input id="k-comitente" placeholder="Razão social e CNPJ do vendedor"></div>
           <p class="muted" id="k-info" style="font-size:.85rem;margin:-.2rem 0 .8rem"></p>
-          <button class="btn btn--primary" type="submit">Gerar contrato (imprimir / PDF)</button>
-          <button class="btn btn--ghost" id="k-termo" type="button">⬇ Baixar termo de arrematação (.doc)</button>
-          <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">O termo de arrematação usa os mesmos dados acima e baixa em várias páginas (partes e bem, pagamento/declarações, condições e assinaturas).</p>
+          <button class="btn btn--primary" type="submit">📄 Gerar termo (PDF)</button>
+          <button class="btn btn--ghost" id="k-termo-doc" type="button">⬇ Baixar termo (.doc)</button>
+          <p class="muted" style="font-size:.8rem;margin:.4rem 0 0">PDF abre para imprimir/salvar, .doc baixa para editar no Word.</p>
           <p class="form__msg" id="k-msg"></p>
         </form>
       </section>
@@ -280,7 +305,7 @@
         <label>Encerramento de<input id="wins-from" type="date"></label>
         <label>até<input id="wins-to" type="date"></label>
         <label>Situação
-          <select id="wins-status"><option value="">Todos</option><option value="ended">Encerrados</option><option value="open">Em andamento</option></select>
+          <select id="wins-status"><option value="">Todos</option><option value="ended">Encerrados</option><option value="open">Em andamento</option><option value="confirmed">Vencedor confirmado</option><option value="pending">Sem vencedor</option></select>
         </label>
         <label class="filters__grow">Buscar<input id="wins-search" type="search" placeholder="Veículo, lote, cliente, CPF ou telefone"></label>
         <button class="btn btn--ghost btn--sm" id="wins-today" type="button">Hoje</button>
@@ -288,9 +313,22 @@
       </div>
       <p class="muted filters__count" id="wins-count"></p>
       <div class="table-wrap">
-        <table class="table"><thead><tr><th>Encerramento</th><th>Lote</th><th>Veículo</th><th>Cliente (maior lance)</th><th>CPF</th><th>Telefone</th><th>Valor</th><th>Lances</th><th>Situação</th><th></th></tr></thead>
+        <table class="table"><thead><tr><th>Encerramento</th><th>Lote</th><th>Veículo</th><th>Cliente (maior lance)</th><th>CPF</th><th>Telefone</th><th>Valor</th><th>Lances</th><th>Situação</th><th>Vencedor</th><th></th></tr></thead>
         <tbody id="wins-body"></tbody></table>
       </div>
+
+      <!-- Modal para escolher outro vencedor (desistência) -->
+      <dialog id="winner-dialog" class="dialog">
+        <h3 id="winner-dialog-title">Histórico de lances</h3>
+        <p class="muted" id="winner-dialog-sub"></p>
+        <div class="table-wrap">
+          <table class="table"><thead><tr><th>#</th><th>Arrematante</th><th>E-mail</th><th>CPF</th><th>Valor</th><th>Data/hora</th><th></th></tr></thead>
+          <tbody id="winner-dialog-body"></tbody></table>
+        </div>
+        <div class="dialog__foot">
+          <button class="btn btn--ghost" id="winner-dialog-close" type="button">Fechar</button>
+        </div>
+      </dialog>
     </section>
 
     <section class="panel" id="clients-panel">
@@ -317,7 +355,7 @@
       </div>
       <p class="muted filters__count" id="clients-count"></p>
       <div class="table-wrap">
-        <table class="table"><thead><tr><th>Nome</th><th>E-mail</th><th>CPF</th><th>Telefone</th><th>Endereço</th><th>Cadastro</th><th>Último acesso</th><th>Lances</th><th>Maior lance</th><th>Deve arrematar</th><th>Documento</th><th></th></tr></thead>
+        <table class="table"><thead><tr><th>Nome</th><th>E-mail</th><th>CPF</th><th>Telefone</th><th>Endereço</th><th>Cadastro</th><th>Situação</th><th>Último acesso</th><th>Lances</th><th>Maior lance</th><th>Deve arrematar</th><th>Documento</th><th></th></tr></thead>
         <tbody id="clients-body"></tbody></table>
       </div>
     </section>

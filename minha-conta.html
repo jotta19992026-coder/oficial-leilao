@@ -1,6 +1,12 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
+<script async src="https://www.googletagmanager.com/gtm.js?id=AW-16666832753"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+</script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Minha conta — Leilão Oficial</title>
@@ -33,12 +39,33 @@
         <a href="#" data-logout>Sair</a>
       </aside>
       <div class="account__panel">
+        <div id="account-approval" hidden style="background:#fff3cd;border:1px solid #ffc107;border-radius:8px;padding:1rem;margin-bottom:1.2rem">
+          <strong style="color:#856404">Conta pendente de liberação</strong>
+          <p style="margin:.4rem 0 .8rem;color:#856404;font-size:.9rem">Envie a foto do seu documento (RG ou CNH) para liberar sua conta e poder dar lances.</p>
+          <div class="field" style="margin:0">
+            <input id="account-doc" type="file" accept="image/*">
+          </div>
+          <button class="btn btn--primary btn--sm" id="account-doc-send" type="button" style="margin-top:.5rem">Enviar documento</button>
+          <p class="form__msg" id="account-doc-msg" style="margin-top:.4rem"></p>
+        </div>
+        <div id="account-approved" hidden style="background:#d4edda;border:1px solid #28a745;border-radius:8px;padding:.8rem 1rem;margin-bottom:1.2rem">
+          <strong style="color:#155724">Conta liberada para lances</strong>
+          <p style="margin:.2rem 0 0;color:#155724;font-size:.9rem">Documento enviado. Você pode dar lances nos leilões.</p>
+        </div>
         <h2 style="color:var(--navy);margin-top:0">Resumo</h2>
         <p class="muted">Acompanhe aqui seus lances, habilitações e arremates.</p>
         <div class="events" style="margin-top:1rem">
-          <div class="event"><span class="event__meta">Lances ativos</span><span class="event__date">0</span></div>
+          <div class="event"><span class="event__meta">Lances ativos</span><span class="event__date" id="account-bids">0</span></div>
           <div class="event"><span class="event__meta">Leilões acompanhados</span><span class="event__date">0</span></div>
-          <div class="event"><span class="event__meta">Arremates</span><span class="event__date">0</span></div>
+          <div class="event"><span class="event__meta">Arremates</span><span class="event__date" id="account-wins-count">0</span></div>
+        </div>
+
+        <div id="account-wins" hidden style="margin-top:1.5rem">
+          <h3 style="color:var(--navy)">Lotes arrematados</h3>
+          <div class="table-wrap">
+            <table class="table"><thead><tr><th>Lote</th><th>Veículo / Item</th><th>Valor</th><th>Data</th><th></th></tr></thead>
+            <tbody id="account-wins-body"></tbody></table>
+          </div>
         </div>
       </div>
     </div>
@@ -49,6 +76,7 @@
   <script src="js/data.js?v=97"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="js/supabase.js?v=97"></script>
+  <script src="js/store.js?v=97"></script>
   <script src="js/auth.js?v=97"></script>
   <script src="js/site.js?v=97"></script>
   <script src="js/forms.js?v=97"></script>

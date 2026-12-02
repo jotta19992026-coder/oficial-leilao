@@ -71,11 +71,11 @@
   var NLAuth = {
     ready: ready,
     current: function () { return cached; },
-    // Perfil completo do usuário logado (nome, CPF, telefone, endereço), lido do banco.
+    _profile: null,
     profile: function () {
       if (!supa || !cached) return Promise.resolve(null);
-      return supa.from('profiles').select('name,email,cpf,phone,address').eq('id', cached.id).maybeSingle()
-        .then(function (r) { return r.error ? null : r.data; }, function () { return null; });
+      return supa.from('profiles').select('name,email,cpf,phone,address,approved,role').eq('id', cached.id).maybeSingle()
+        .then(function (r) { var p = r.error ? null : r.data; NLAuth._profile = p; return p; }, function () { return null; });
     },
     onChange: function (fn) { listeners.push(fn); },
 

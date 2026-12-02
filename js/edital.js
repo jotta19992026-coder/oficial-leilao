@@ -48,7 +48,7 @@
     set('abertura', dateTimeBR(iso, time));
     if (lot.endsAt) {
       var end = new Date(lot.endsAt);
-      set('encerramento', isNaN(end) ? ed.encerramento : end.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }));
+      set('encerramento', isNaN(end) ? ed.encerramento : end.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }));
     } else {
       set('encerramento', iso ? fmtBR(iso) + ', a partir das 14h00' : ed.encerramento);
     }

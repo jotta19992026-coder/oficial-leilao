@@ -53,18 +53,27 @@
     // nomes determinísticos
     var nameIdx = [];
     for (var i = 0; i < count; i++) nameIdx.push(Math.floor(r() * NAMES.length));
-    // Ancora o último lance em lastBidAt (data de hoje) se disponível, senão usa Date.now()
-    var anchor = Number(l.lastBidAt) || Date.now();
-    var lastAgo = (10 + Math.floor(r() * 180)) * 60000; // 10 min .. 3h após o anchor
+    var now = Date.now();
+    var BRT_OFFSET = -3 * 3600000;
+    var nowBRT = now + BRT_OFFSET;
+    var todayBRT = nowBRT - (nowBRT % 86400000);
+    var hourBRT = ((nowBRT % 86400000) / 3600000) | 0;
+    var endMs = todayBRT + Math.min(hourBRT, 20) * 3600000 - BRT_OFFSET;
+    if (endMs > now) endMs = now;
+    var startMs = todayBRT + 8 * 3600000 - BRT_OFFSET;
+    if (startMs > endMs) startMs = (todayBRT - 86400000) + 8 * 3600000 - BRT_OFFSET;
+    var span = endMs - startMs;
+    if (span < 3600000) span = 3600000;
     var rows = [];
-    var t = anchor - (20 + Math.floor(r() * 300)) * 60000;
-    // do mais antigo para o mais recente (depois invertemos)
     var chronology = [];
     for (var i = 0; i < count; i++) {
-      chronology.push({ amount: vals[i], time: t });
-      t += (8 + Math.floor(r() * 31)) * 60000;
+      var frac = count > 1 ? i / (count - 1) : 0.5;
+      var jitter = (r() - 0.5) * (span / (count + 1));
+      var t = startMs + frac * span + jitter;
+      if (t < startMs) t = startMs + r() * 60000;
+      if (t > endMs) t = endMs - r() * 60000;
+      chronology.push({ amount: vals[i], time: Math.round(t) });
     }
-    // ordenado do mais recente ao mais antigo
     chronology.sort(function (a, b) { return b.time - a.time; });
     for (var i = 0; i < chronology.length; i++) {
       var ni = nameIdx[i % nameIdx.length];

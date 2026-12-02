@@ -14,7 +14,17 @@
       var submit = loginForm.querySelector('[type="submit"]');
       if (submit) submit.disabled = true;
       window.NLAuth.login(qs('login-email').value, qs('login-pass').value).then(function (r) {
-        if (r.ok) { location.href = nextParam(); return; }
+        if (r.ok) {
+          return window.NLAuth.profile().then(function (p) {
+            if (p && p.approved === false && p.role !== 'admin') {
+              msg.innerHTML = 'Bem-vindo! Sua conta ainda não está liberada para dar lances. <strong>Envie a foto do documento (RG ou CNH)</strong> na sua conta para liberar.';
+              msg.className = 'form__msg form__msg--err';
+              setTimeout(function () { location.href = nextParam(); }, 3000);
+              return;
+            }
+            location.href = nextParam();
+          });
+        }
         if (submit) submit.disabled = false;
         msg.textContent = r.error; msg.className = 'form__msg form__msg--err';
       });
@@ -82,15 +92,24 @@
         // Cadastro concluído (sessão ativa): envia o documento se houver — é opcional,
         // então qualquer falha no envio NÃO desfaz o cadastro.
         if (r.ok && !r.needsConfirm) {
-          if (!docFile) { location.href = 'index.html'; return; }
+          if (!docFile) {
+            if (submit) submit.disabled = false;
+            signForm.reset();
+            msg.innerHTML = 'Conta criada! <strong>Envie a foto do documento (RG ou CNH)</strong> para liberar os lances, ou aguarde a aprovação do administrador.';
+            msg.className = 'form__msg form__msg--ok';
+            return;
+          }
           msg.textContent = 'Conta criada! Enviando a foto do documento…';
           msg.className = 'form__msg';
           sendDoc(docFile).then(function () {
-            location.href = 'index.html';
-          }, function () {
-            msg.textContent = 'Conta criada! Só não conseguimos enviar a foto do documento agora — pode enviar depois pela conta ou pelo contato.';
+            if (submit) submit.disabled = false;
+            signForm.reset();
+            msg.innerHTML = 'Conta criada e documento enviado! Sua conta foi <strong>liberada para dar lances</strong>.';
             msg.className = 'form__msg form__msg--ok';
-            setTimeout(function () { location.href = 'index.html'; }, 2600);
+          }, function () {
+            if (submit) submit.disabled = false;
+            msg.innerHTML = 'Conta criada! Não foi possível enviar o documento agora — <strong>envie depois pela sua conta</strong> para liberar os lances, ou aguarde a aprovação do administrador.';
+            msg.className = 'form__msg form__msg--ok';
           });
           return;
         }
@@ -126,6 +145,68 @@
     var emailEl = qs('account-email');
     if (nameEl) nameEl.textContent = u.name;
     if (emailEl) emailEl.textContent = u.email;
+
+    // Status de aprovação + upload de documento
+    window.NLAuth.profile().then(function (p) {
+      if (!p) return;
+      var pending = qs('account-approval');
+      var ok = qs('account-approved');
+      if (p.approved) {
+        if (ok) ok.hidden = false;
+      } else {
+        if (pending) pending.hidden = false;
+      }
+    });
+
+    // Lotes arrematados (confirmados pelo admin)
+    if (window.NLStore && window.NLStore.myWins) {
+      window.NLStore.myWins().then(function (list) {
+        var countEl = qs('account-wins-count');
+        if (countEl) countEl.textContent = list.length;
+        if (!list.length) return;
+        var box = qs('account-wins');
+        var body = qs('account-wins-body');
+        if (box) box.hidden = false;
+        if (body) {
+          body.innerHTML = list.map(function (w) {
+            return '<tr><td>Lote ' + (w.lot_n || '—') + '</td>' +
+              '<td>' + (w.lot_title || '—') + (w.auction_label ? '<br><small class="muted">' + w.auction_label + '</small>' : '') + '</td>' +
+              '<td><strong>' + window.NL_BRL(Number(w.amount)) + '</strong></td>' +
+              '<td>' + (w.won_at ? new Date(w.won_at).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }) : '—') + '</td>' +
+              '<td><a href="lote.html?id=' + w.lot_id + '" class="link">Ver lote</a></td></tr>';
+          }).join('');
+        }
+      }, function () {});
+    }
+
+    var docBtn = qs('account-doc-send');
+    if (docBtn) {
+      docBtn.addEventListener('click', function () {
+        var msg = qs('account-doc-msg');
+        var input = qs('account-doc');
+        var file = input && input.files && input.files[0];
+        if (!file) {
+          msg.textContent = 'Selecione a foto do documento.';
+          msg.className = 'form__msg form__msg--err';
+          return;
+        }
+        docBtn.disabled = true;
+        msg.textContent = 'Enviando documento…';
+        msg.className = 'form__msg';
+        sendDoc(file).then(function () {
+          msg.innerHTML = 'Documento enviado! Sua conta foi <strong>liberada para dar lances</strong>.';
+          msg.className = 'form__msg form__msg--ok';
+          var pending = qs('account-approval');
+          var ok = qs('account-approved');
+          if (pending) setTimeout(function () { pending.hidden = true; }, 2000);
+          if (ok) setTimeout(function () { ok.hidden = false; }, 2000);
+        }, function () {
+          docBtn.disabled = false;
+          msg.textContent = 'Falha ao enviar. Tente novamente.';
+          msg.className = 'form__msg form__msg--err';
+        });
+      });
+    }
   }
 
   // ----- Toggle mostrar/ocultar senha -----

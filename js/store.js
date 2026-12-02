@@ -8,7 +8,7 @@
   var supa = window.NLSupa;
   var CAT_LABEL = { carro: 'Veículo', moto: 'Moto', pesado: 'Pesado', nautico: 'Náutico', imovel: 'Imóvel', equipamento: 'Equipamento' };
   var LOT_COLUMNS = 'id,n,title,description,obs,category,year,km,city,price,increment,media,auction_num,auction_date,' +
-    'auction_time,auction_label,ends_at,ends_label,status,featured,bid_count,current_price,lot_photos(url,position)';
+    'auction_time,auction_label,ends_at,ends_label,status,featured,bid_count,current_price,winner_id,winner_amount,lot_photos(url,position)';
 
   var cache = { lots: [], byId: {}, myBids: [], source: 'loading' };
 
@@ -136,29 +136,13 @@
     var f = String(name || '').split(' ')[0];
     return f || 'Participante';
   }
-  // Mistura a simulação em cada lote do cache (idempotente: guarda os valores reais de base).
+  // Restaura os valores reais de preço e lances (sem dados fictícios).
   function applySim() {
-    var st = simState();
     cache.lots.forEach(function (l) {
       if (l.realPrice == null) { l.realPrice = l.price; l.realBids = l.bids; }
-      var price = l.realPrice, n = l.realBids, demoPrice = false;
-      if (st) {
-        var s = st.leaders[l.id];
-        var meta = st.lots[l.id];
-        if (s && (Number(s.amount) || 0) > price) price = Number(s.amount);
-        n += (meta && meta.simBids) || 0;
-      }
-      if (window.NLDemo && window.NLDemo.enabled()) {
-        var d = window.NLDemo.forLot(l);
-        if (d) {
-          if (d.top > price) price = d.top;
-          n += d.count;
-          demoPrice = true;
-        }
-      }
-      l.price = price;
-      l.bids = n;
-      l.demoPrice = demoPrice;
+      l.price = l.realPrice;
+      l.bids = l.realBids;
+      l.demoPrice = false;
     });
   }
   // Simulação ativa agora? (páginas usam para atualizar o lote sozinho)
@@ -226,31 +210,20 @@
       }, function (e) { return { ok: false, error: pgMessage(e) }; });
     },
 
-    // Histórico público (primeiro nome + valor + data), via lot_bid_history.
-    // Lances fictícios do simulador (mesmo navegador) entram na lista também.
+    // Histórico público (primeiro nome + valor + data), via lot_bid_history — apenas lances reais.
     history: function (lotId) {
-      var st = simState();
-      var sim = st ? (st.bids || []).filter(function (b) { return Number(b.lot_id) === Number(lotId); })
-        .map(function (b) {
-          return { userLabel: simFirstName(b.profiles && b.profiles.name), amount: Number(b.amount), time: Date.parse(b.created_at), sim: true };
-        }) : [];
-      var lot = cache.byId[parseInt(lotId, 10)];
-      var dm = (window.NLDemo && window.NLDemo.enabled() && lot) ? window.NLDemo.forLot(lot) : null;
-      var demo = dm ? dm.rows.slice().map(function (r) { r.demo = true; return r; }) : [];
       if (!supa || cache.source !== 'supabase') {
-        return Promise.resolve(sim.concat(demo).sort(function (a, b) { return b.time - a.time; }));
+        return Promise.resolve([]);
       }
       return supa.rpc('lot_bid_history', { p_lot_id: lotId }).then(function (r) {
-        var real = r.error || !r.data ? [] : r.data.map(function (h) {
+        return r.error || !r.data ? [] : r.data.map(function (h) {
           return { userLabel: h.display_name, amount: Number(h.amount), time: Date.parse(h.created_at) };
         });
-        return real.concat(sim).concat(demo).sort(function (a, b) { return b.time - a.time; });
-      }, function () { return sim.concat(demo).sort(function (a, b) { return b.time - a.time; }); });
+      }, function () { return []; });
     },
 
     // Visualizações do lote: contagem REAL de page_views (migração 003, leitura na 006).
     lotViews: function (lotId) {
-      if (window.NLDemo && window.NLDemo.enabled()) return Promise.resolve(window.NLDemo.views(lotId, cache.byId[lotId]));
       if (!supa || cache.source !== 'supabase') return Promise.resolve(null);
       return supa.rpc('lot_view_count', { p_lot_id: lotId }).then(function (r) {
         if (r.error || !r.data) return null;
@@ -396,11 +369,32 @@
           return supa.rpc('admin_delete_user', { p_user_id: userId });
         }).then(function (r) { if (r.error) throw r.error; });
       },
+      approveUser: function (userId, approved) {
+        return supa.rpc('admin_approve_user', { p_user_id: userId, p_approved: approved })
+          .then(function (r) { if (r.error) throw r.error; });
+      },
       docLink: function (path) {
         if (!supa || !path) return Promise.reject(new Error('Documento indisponível.'));
         return supa.storage.from('user-docs').createSignedUrl(path, 300)
           .then(function (r) { if (r.error) throw r.error; return r.data.signedUrl; });
+      },
+      setWinner: function (lotId, userId) {
+        return supa.rpc('admin_set_winner', { p_lot_id: lotId, p_user_id: userId })
+          .then(function (r) { if (r.error) throw r.error; return r.data; });
+      },
+      clearWinner: function (lotId) {
+        return supa.rpc('admin_clear_winner', { p_lot_id: lotId })
+          .then(function (r) { if (r.error) throw r.error; });
+      },
+      lotBids: function (lotId) {
+        return supa.rpc('admin_lot_bids', { p_lot_id: lotId })
+          .then(function (r) { if (r.error) throw r.error; return r.data; });
       }
+    },
+    myWins: function () {
+      if (!supa) return Promise.resolve([]);
+      return supa.rpc('my_wins')
+        .then(function (r) { if (r.error) throw r.error; return r.data || []; }, function () { return []; });
     }
   };
 

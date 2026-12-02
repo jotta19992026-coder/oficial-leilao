@@ -4,6 +4,8 @@
 
   // "Você" quando o maior lance do lote é do usuário logado (a RLS só expõe os próprios lances).
   function winnerOf(lot) {
+    var u = window.NLAuth && window.NLAuth.current();
+    if (u && lot.winner_id === u.id) return 'Arrematado!';
     if (!window.NLStore || !lot.bids) return '';
     var mine = window.NLStore.bids().filter(function (x) { return x.lotId === lot.id; });
     var top = mine.reduce(function (m, b) { return Math.max(m, b.amount); }, 0);

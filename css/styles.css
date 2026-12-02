@@ -540,6 +540,7 @@ img{max-width:100%;display:block}
 .bidbox__hint{font-size:.8rem;color:var(--muted);margin:.2rem 0 .8rem}
 .bidbox__note{font-size:.85rem;color:var(--brand-600);font-weight:600;margin:.6rem 0 0;min-height:1.1em}
 .bidbox__closed{font-size:.9rem;color:#e11d2a;font-weight:600;text-align:center;margin:.6rem 0;padding:.6rem;background:rgba(225,29,42,.06);border-radius:8px}
+.bidbox__winner{font-size:.95rem;color:#15803d;font-weight:600;text-align:center;margin:.8rem 0;padding:1rem;background:rgba(34,197,94,.1);border:2px solid #22c55e;border-radius:10px}
 .btn--bid:disabled{opacity:.5;cursor:not-allowed;pointer-events:none}
 
 /* Aviso "Você foi superado" (lance real de outra pessoa superou o seu) */

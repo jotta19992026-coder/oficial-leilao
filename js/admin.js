@@ -70,31 +70,79 @@
     var simPanel = document.getElementById('sim-panel');
     if (simPanel) simPanel.hidden = true;
   }
-  // Controle global do modo ilustrativo (lances fictícios para todos os visitantes).
+  // Controle de congelamento: desativa demo público + para simulador local.
   (function () {
-    var box = document.createElement('div');
-    box.className = 'sim-note';
-    box.style.marginBottom = '1rem';
-    box.innerHTML = '<strong>Lances ilustrativos públicos:</strong> <button type="button" id="demo-toggle" class="btn btn--sm"></button> (não grava no banco)';
-    panel.insertBefore(box, panel.firstChild);
-    var btn = document.getElementById('demo-toggle');
-    function render() {
-      window.NLDemo.loadConfig().then(function (v) {
-        var on = !!(v && v.enabled);
-        btn.textContent = on ? 'Desativar' : 'Ativar';
+    var freezeLabel = document.getElementById('freeze-label');
+    var freezeDesc = document.getElementById('freeze-desc');
+    var freezeBtn = document.getElementById('freeze-btn');
+    var freezePanel = document.getElementById('freeze-panel');
+    if (!freezeBtn) return;
+
+    function updateUI(frozen) {
+      if (frozen) {
+        freezeLabel.textContent = 'Lances fictícios: CONGELADOS';
+        freezeLabel.style.color = '#fbbf24';
+        freezeDesc.textContent = 'Todos os lances fictícios estão congelados. Apenas lances reais funcionam.';
+        freezeBtn.textContent = 'Descongelar';
+        freezeBtn.className = 'btn btn--ghost';
+        freezePanel.style.borderColor = '#f59e0b';
+      } else {
+        freezeLabel.textContent = 'Lances fictícios: ATIVOS';
+        freezeLabel.style.color = '#4ade80';
+        freezeDesc.textContent = 'Lances fictícios estão sendo gerados. Congele para manter apenas lances reais.';
+        freezeBtn.textContent = 'Congelar';
+        freezeBtn.className = 'btn btn--primary';
+        freezePanel.style.borderColor = '#3b82f6';
+      }
+    }
+
+    function checkState() {
+      var demoOn = false;
+      var simOn = false;
+      return window.NLDemo.loadConfig().then(function (v) {
+        demoOn = !!(v && v.enabled);
+        try { var s = JSON.parse(localStorage.getItem('nl_sim_v1')); simOn = !!(s && s.on); } catch (e) {}
+        var active = demoOn || simOn;
+        updateUI(!active);
+        return active;
       });
     }
-    render();
-    btn.addEventListener('click', function () {
-      var cur = btn.textContent === 'Desativar';
-      var next = !cur;
-      var supa = window.NLSupa;
-      if (!supa) { alert('Supabase indisponível.'); return; }
-      supa.rpc('admin_set_demo_mode', { p_enabled: next }).then(function (r) {
-        if (r.error) { alert('Erro: ' + r.error.message); return; }
-        render();
+    checkState();
+
+    freezeBtn.addEventListener('click', function () {
+      freezeBtn.disabled = true;
+      freezeBtn.textContent = 'Aguarde…';
+      checkState().then(function (active) {
+        if (active) {
+          var tasks = [];
+          var supa = window.NLSupa;
+          if (supa) {
+            tasks.push(supa.rpc('admin_set_demo_mode', { p_enabled: false }).then(function () {}, function () {}));
+          }
+          if (SIM && SIM.stop) SIM.stop();
+          try {
+            var s = JSON.parse(localStorage.getItem('nl_sim_v1'));
+            if (s) { s.on = false; localStorage.setItem('nl_sim_v1', JSON.stringify(s)); }
+          } catch (e) {}
+          Promise.all(tasks).then(function () {
+            updateUI(true);
+            freezeBtn.disabled = false;
+          });
+        } else {
+          var supa = window.NLSupa;
+          if (supa) {
+            supa.rpc('admin_set_demo_mode', { p_enabled: true }).then(function () {
+              updateUI(false);
+              freezeBtn.disabled = false;
+            }, function () { freezeBtn.disabled = false; });
+          } else {
+            freezeBtn.disabled = false;
+          }
+        }
       });
     });
+
+    window._freezeCheck = checkState;
   })();
   var lotsById = {};
   var allLots = [];
@@ -120,7 +168,7 @@
   }
 
   // ---- Utilitários de data/valor ----
-  function fmtDate(v) { return v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'; }
+  function fmtDate(v) { return v ? new Date(v).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' }) : '—'; }
   // Chave AAAA-MM-DD no fuso do navegador (compara com <input type="date">).
   function dayKey(v) {
     if (v == null || v === '') return '';
@@ -210,7 +258,7 @@
   // ---- Arremates: lote + maior lance (quem deve arrematar) ----
   function buildWins() {
     var now = Date.now();
-    wins = allLots.filter(function (l) { return leaders[l.id]; }).map(function (l) {
+    wins = allLots.filter(function (l) { return leaders[l.id] && !leaders[l.id].sim; }).map(function (l) {
       var b = leaders[l.id];
       var when = l.endsAt || (l.auctionDate ? Date.parse(l.auctionDate.split('/').reverse().join('-') + 'T12:00:00') : null);
       return { lot: l, bid: b, user: b.profiles || {}, userId: b.user_id, when: when, key: dayKey(when), ended: !!(l.endsAt && l.endsAt <= now) };
@@ -224,8 +272,24 @@
       if (!inRange(w.key, from, to)) return false;
       if (st === 'ended' && !w.ended) return false;
       if (st === 'open' && w.ended) return false;
+      if (st === 'confirmed' && !w.lot.winner_id) return false;
+      if (st === 'pending' && w.lot.winner_id) return false;
       return textMatches([w.lot.title, 'lote ' + w.lot.n, w.lot.auction, w.user.name, w.user.email, w.user.cpf, w.user.phone], q);
     });
+  }
+  function winnerCell(w) {
+    var l = w.lot;
+    if (l.winner_id) {
+      var isLeader = l.winner_id === w.userId;
+      var label = isLeader ? esc(w.user.name || '—') : 'outro arrematante';
+      return '<span class="tag tag--winner">Confirmado</span><br><small>' + label + ' · ' + money(l.winner_amount) + '</small>' +
+        '<br><button class="btn btn--ghost btn--sm" type="button" data-change-winner="' + l.id + '">Trocar</button>';
+    }
+    if (w.ended) {
+      return '<button class="btn btn--accent btn--sm" type="button" data-confirm-winner="' + l.id + '" data-confirm-user="' + w.userId + '">Confirmar</button>' +
+        '<br><button class="btn btn--ghost btn--sm" type="button" data-change-winner="' + l.id + '">Escolher outro</button>';
+    }
+    return '<span class="tag tag--pending">Aguardando</span>';
   }
   function drawWins() {
     var list = filteredWins();
@@ -240,10 +304,11 @@
             '<td>' + esc(w.user.name || '—') + (w.user.sim ? ' <span class="chip chip--sim">sim</span>' : '') + '<br><small class="muted">' + esc(w.user.email || '') + '</small></td>' +
             '<td class="nowrap">' + esc(fmt('cpf', w.user.cpf) || '—') + '</td><td class="nowrap">' + esc(fmt('phone', w.user.phone) || '—') + '</td>' +
             '<td class="nowrap"><strong>' + money(w.bid.amount) + '</strong></td><td>' + (w.lot.bids || 0) + '</td>' +
-            '<td>' + (w.ended ? '<span class="tag tag--done">✓ Encerrado</span>' : '<span class="tag tag--open">⏱ Em andamento</span>') + '</td>' +
-            '<td>' + (w.userId ? '<button class="btn btn--ghost btn--sm" type="button" data-win-user="' + w.userId + '" data-win-lot="' + w.lot.id + '">Contrato</button>' : '') + '</td></tr>';
+            '<td>' + (w.ended ? '<span class="tag tag--done">Encerrado</span>' : '<span class="tag tag--open">Em andamento</span>') + '</td>' +
+            '<td class="nowrap">' + winnerCell(w) + '</td>' +
+            '<td>' + (w.userId ? '<button class="btn btn--ghost btn--sm" type="button" data-win-user="' + w.userId + '" data-win-lot="' + w.lot.id + '">Termo</button>' : '') + '</td></tr>';
         }).join('')
-      : '<tr><td colspan="10" class="muted">' + (wins.length ? 'Nenhum arremate encontrado para os filtros.' : 'Nenhum lote recebeu lances ainda.') + '</td></tr>';
+      : '<tr><td colspan="11" class="muted">' + (wins.length ? 'Nenhum arremate encontrado para os filtros.' : 'Nenhum lote recebeu lances ainda.') + '</td></tr>';
   }
   ['wins-from', 'wins-to', 'wins-status', 'wins-search'].forEach(function (id) {
     document.getElementById(id).addEventListener('input', drawWins);
@@ -258,8 +323,80 @@
   });
   document.getElementById('wins-body').addEventListener('click', function (e) {
     var b = e.target.closest('[data-win-user]');
-    if (b) openContract(b.getAttribute('data-win-user'), b.getAttribute('data-win-lot'));
+    if (b) { openContract(b.getAttribute('data-win-user'), b.getAttribute('data-win-lot')); return; }
+
+    var confirm = e.target.closest('[data-confirm-winner]');
+    if (confirm) {
+      var lotId = Number(confirm.getAttribute('data-confirm-winner'));
+      var userId = confirm.getAttribute('data-confirm-user');
+      var w = wins.filter(function (x) { return x.lot.id === lotId; })[0];
+      var nome = w ? (w.user.name || w.user.email) : userId;
+      if (!window.confirm('Confirmar ' + nome + ' como vencedor do Lote ' + (w ? w.lot.n : lotId) + '?')) return;
+      confirm.disabled = true;
+      confirm.textContent = 'Confirmando…';
+      A.setWinner(lotId, userId).then(function () {
+        var l = lotsById[lotId];
+        if (l) { l.winner_id = userId; l.winner_amount = w ? Number(w.bid.amount) : 0; }
+        buildWins(); drawWins();
+      }, function (err) { alert('Erro: ' + errText(err)); confirm.disabled = false; confirm.textContent = 'Confirmar'; });
+      return;
+    }
+
+    var change = e.target.closest('[data-change-winner]');
+    if (change) { openWinnerDialog(Number(change.getAttribute('data-change-winner'))); }
   });
+  // ---- Dialog para escolher outro vencedor (desistência) ----
+  var winDialog = document.getElementById('winner-dialog');
+  var winDialogBody = document.getElementById('winner-dialog-body');
+  document.getElementById('winner-dialog-close').addEventListener('click', function () { winDialog.close(); });
+  winDialog.addEventListener('click', function (e) {
+    if (e.target === winDialog) winDialog.close();
+    var pick = e.target.closest('[data-pick-winner]');
+    if (!pick) return;
+    var lotId = Number(pick.getAttribute('data-pick-lot'));
+    var userId = pick.getAttribute('data-pick-winner');
+    var nome = pick.getAttribute('data-pick-name') || userId;
+    if (!window.confirm('Declarar ' + nome + ' como novo vencedor deste lote?')) return;
+    pick.disabled = true;
+    pick.textContent = 'Salvando…';
+    A.setWinner(lotId, userId).then(function (r) {
+      var l = lotsById[lotId];
+      if (l) { l.winner_id = userId; l.winner_amount = Number(r.amount); }
+      buildWins(); drawWins();
+      winDialog.close();
+    }, function (err) { alert('Erro: ' + errText(err)); pick.disabled = false; pick.textContent = 'Declarar vencedor'; });
+  });
+  function openWinnerDialog(lotId) {
+    var l = lotsById[lotId];
+    var w = wins.filter(function (x) { return x.lot.id === lotId; })[0];
+    document.getElementById('winner-dialog-title').textContent = 'Lances do Lote ' + (l ? l.n : lotId);
+    document.getElementById('winner-dialog-sub').textContent = l ? l.title : '';
+    winDialogBody.innerHTML = '<tr><td colspan="7" class="muted">Carregando lances…</td></tr>';
+    winDialog.showModal();
+    A.lotBids(lotId).then(function (bids) {
+      if (!bids || !bids.length) {
+        winDialogBody.innerHTML = '<tr><td colspan="7" class="muted">Nenhum lance ativo neste lote.</td></tr>';
+        return;
+      }
+      winDialogBody.innerHTML = bids.map(function (b, i) {
+        var isWinner = l && l.winner_id === b.user_id;
+        return '<tr' + (isWinner ? ' style="background:rgba(34,197,94,.12)"' : '') + '>' +
+          '<td>' + (i + 1) + '</td>' +
+          '<td>' + esc(b.user_name || '—') + (isWinner ? ' <span class="tag tag--winner">Atual</span>' : '') + '</td>' +
+          '<td>' + esc(b.user_email || '') + '</td>' +
+          '<td class="nowrap">' + esc(fmt('cpf', b.user_cpf) || '—') + '</td>' +
+          '<td class="nowrap"><strong>' + money(b.amount) + '</strong></td>' +
+          '<td class="nowrap">' + fmtDate(b.created_at) + '</td>' +
+          '<td>' + (isWinner
+            ? '<span class="muted">Vencedor atual</span>'
+            : '<button class="btn btn--accent btn--sm" type="button" data-pick-winner="' + b.user_id + '" data-pick-lot="' + lotId + '" data-pick-name="' + esc(b.user_name || '') + '">Declarar vencedor</button>'
+          ) + '</td></tr>';
+      }).join('');
+    }, function (err) {
+      winDialogBody.innerHTML = '<tr><td colspan="7" class="muted">Erro: ' + esc(errText(err)) + '</td></tr>';
+    });
+  }
+
   document.getElementById('wins-csv').addEventListener('click', function () {
     // Arrematantes organizados: um lote por linha, ordenado por leilão e número do lote.
     var list = filteredWins().slice().sort(function (a, b) {
@@ -317,17 +454,22 @@
             : '<span class="muted">—</span>';
           return '<tr><td>' + esc(c.name) + (c.sim ? ' <span class="chip chip--sim">sim</span>' : '') + (c.role === 'admin' ? ' <span class="chip">admin</span>' : '') + '</td>' +
             '<td>' + esc(c.email) + '</td><td class="nowrap">' + esc(fmt('cpf', c.cpf) || '—') + '</td><td class="nowrap">' + esc(fmt('phone', c.phone) || '—') + '</td>' +
-            '<td>' + esc(c.address || '—') + '</td><td class="nowrap">' + fmtDate(c.created_at) + '</td><td class="nowrap">' + fmtDate(c.last_sign_in_at) + '</td>' +
+            '<td>' + esc(c.address || '—') + '</td><td class="nowrap">' + fmtDate(c.created_at) + '</td>' +
+            '<td class="nowrap">' + (c.sim ? '<span class="tag">fictício</span>'
+              : c.role === 'admin' ? '<span class="tag tag--done">Admin</span>'
+              : c.approved ? '<span class="tag tag--done">Aprovado</span> <button class="btn btn--ghost btn--sm" data-approve="' + esc(c.id) + '" data-val="false" type="button">Reprovar</button>'
+              : '<span class="tag tag--warn">Pendente</span>' + (!c.doc_url ? ' <small class="muted">(sem doc)</small>' : '') + ' <button class="btn btn--primary btn--sm" data-approve="' + esc(c.id) + '" data-val="true" type="button">Aprovar</button>') + '</td>' +
+            '<td class="nowrap">' + fmtDate(c.last_sign_in_at) + '</td>' +
             '<td>' + c.bid_count + '</td><td class="nowrap">' + money(c.max_bid) + '</td><td>' + vehicles + '</td>' +
             '<td class="nowrap">' + (c.doc_url
-              ? '<button class="btn btn--ghost btn--sm" data-doc="' + esc(c.doc_url) + '" type="button">Ver documento</button>'
-              : '<span class="muted">—</span>') + '</td>' +
-            '<td class="nowrap"><button class="btn btn--ghost btn--sm" data-contract="' + c.id + '" type="button">Contrato</button>' +
+              ? '<span class="tag tag--done">Enviado</span> <button class="btn btn--ghost btn--sm" data-doc="' + esc(c.doc_url) + '" type="button">Ver</button>'
+              : '<span class="tag tag--warn">Não enviado</span>') + '</td>' +
+            '<td class="nowrap"><button class="btn btn--ghost btn--sm" data-contract="' + c.id + '" type="button">Termo</button>' +
             (c.role !== 'admin' && !/^(sim|demo)-/.test(String(c.id))
               ? ' <button class="btn btn--ghost btn--sm" data-deluser="' + esc(c.id) + '" type="button">Excluir</button>'
               : '') + '</td></tr>';
         }).join('')
-      : '<tr><td colspan="12" class="muted">' + (clients.length ? 'Nenhum cliente encontrado para a busca.' : 'Nenhum cliente cadastrado ainda.') + '</td></tr>';
+      : '<tr><td colspan="13" class="muted">' + (clients.length ? 'Nenhum cliente encontrado para a busca.' : 'Nenhum cliente cadastrado ainda.') + '</td></tr>';
   }
   function loadClients() {
     return A.clients().then(function (list) {
@@ -336,7 +478,7 @@
       return true;
     }, function (err) {
       var missing = /admin_clients|schema cache|PGRST202/i.test(errText(err) + ' ' + (err && err.code));
-      document.getElementById('clients-body').innerHTML = '<tr><td colspan="12" class="muted">' +
+      document.getElementById('clients-body').innerHTML = '<tr><td colspan="13" class="muted">' +
         esc(missing ? MIGRATION_HINT : 'Não foi possível carregar os clientes: ' + errText(err)) + '</td></tr>';
       kClient.innerHTML = '<option value="">' + esc(missing ? 'Rode a migração 002 primeiro' : 'Erro ao carregar') + '</option>';
       return false;
@@ -375,11 +517,23 @@
     }
     var d = e.target.closest('[data-doc]');
     if (d) {
-      // Link assinado (válido por 5 min) — o documento não fica em URL pública.
       d.disabled = true;
       A.docLink(d.getAttribute('data-doc')).then(function (url) { window.open(url, '_blank'); },
         function (err) { alert('Não foi possível abrir o documento: ' + errText(err)); })
         .then(function () { d.disabled = false; });
+    }
+    var ap = e.target.closest('[data-approve]');
+    if (ap) {
+      var uid = ap.getAttribute('data-approve');
+      var approved = ap.getAttribute('data-val') === 'true';
+      ap.disabled = true;
+      A.approveUser(uid, approved).then(function () {
+        nlToast(approved ? 'Cadastro aprovado.' : 'Cadastro reprovado.');
+        return renderAll();
+      }, function (err) {
+        alert('Erro ao alterar aprovação: ' + errText(err));
+        ap.disabled = false;
+      });
     }
   });
 
@@ -493,12 +647,12 @@
     function fail(t) { msg.textContent = t; msg.className = 'form__msg form__msg--err'; }
     var d = collectContractData(fail);
     if (!d) return;
-    window.NLContractPrint(d);
-    msg.textContent = 'Contrato aberto em nova janela para imprimir ou salvar em PDF.';
+    window.NLTermoPrint(d);
+    msg.textContent = 'Termo aberto em nova janela para imprimir ou salvar em PDF.';
     msg.className = 'form__msg form__msg--ok';
   });
-  // Termo de arrematação: baixa o .doc (várias páginas) com os mesmos dados do formulário.
-  document.getElementById('k-termo').addEventListener('click', function () {
+  // Termo de arrematação (.doc): baixa para editar no Word.
+  document.getElementById('k-termo-doc').addEventListener('click', function () {
     var btn = this, msg = document.getElementById('k-msg');
     function fail(t) { msg.textContent = t; msg.className = 'form__msg form__msg--err'; }
     var d = collectContractData(fail);
@@ -508,7 +662,7 @@
     msg.className = 'form__msg';
     window.NLTermoDownload(d).then(function (nome) {
       btn.disabled = false;
-      msg.textContent = 'Termo baixado: ' + nome + ' — abre no Word com várias páginas (partes e bem, pagamento e declarações, condições e assinaturas).';
+      msg.textContent = 'Termo baixado: ' + nome;
       msg.className = 'form__msg form__msg--ok';
     }, function (err) {
       btn.disabled = false;
@@ -606,7 +760,7 @@
               '<td>' + who + '</td>' +
               '<td class="nowrap"><strong>' + window.NL_BRL(Number(b.amount)) + '</strong></td>' +
               '<td class="nowrap">' + auction + '</td>' +
-              '<td class="nowrap">' + new Date(b.created_at).toLocaleString('pt-BR') + '</td></tr>';
+              '<td class="nowrap">' + new Date(b.created_at).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' }) + '</td></tr>';
           }).join('')
         : '<tr><td colspan="6" class="muted">Nenhum lance registrado ainda.</td></tr>';
     });
@@ -811,8 +965,8 @@
       // Encerramento no passado ou antes do leilão: ajusta por leilão em vez de bloquear.
       var autoClose = ed <= sd;
       var totalLots = dateGroups.reduce(function (n, g) { return n + g.lots; }, 0);
-      var startTxt = sd.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-      var endTxt = autoClose ? 'ajustado por leilão, mantendo a hora atual' : ed.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+      var startTxt = sd.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
+      var endTxt = autoClose ? 'ajustado por leilão, mantendo a hora atual' : ed.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
       if (!confirm('Aplicar a data ' + startTxt + ' (encerramento ' + endTxt + ') a todos os ' +
         dateGroups.length + ' leilões (' + totalLots + ' lotes)?\n\nAs datas atuais serão substituídas.')) return;
 
@@ -991,8 +1145,8 @@
     if (!ids.length) return Promise.resolve(false);
     // Encerramento no passado ou antes do leilão: ajusta por lote em vez de bloquear.
     var autoClose = ed <= sd;
-    var startTxt = sd.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
-    var endTxt = autoClose ? 'ajustado por lote, mantendo a hora atual' : ed.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+    var startTxt = sd.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
+    var endTxt = autoClose ? 'ajustado por lote, mantendo a hora atual' : ed.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' });
     if (!confirm('Aplicar a data ' + startTxt + ' (encerramento ' + endTxt + ') aos ' +
       ids.length + ' lote(s) selecionado(s)?\n\nAs datas atuais desses lotes serão substituídas.')) return Promise.resolve(false);
     if (btn) btn.disabled = true;
@@ -1193,7 +1347,7 @@
 
   function renderAll() {
     var lots = loadLots().then(function () {
-      buildWins(); drawLots(); drawWins();
+      buildWins(); drawLots(); drawWins(); fillSimLots();
       if (!datesDrawn) drawAuctionDates();
       if (!lotDatesDrawn) drawLotDates();
       return renderBids();
@@ -1202,6 +1356,47 @@
     var done = Promise.all([lots, cl]).then(function (r) { if (r[1]) drawClients(); });
     return Promise.all([renderStats(), renderViews(), done]).catch(function (err) {
       console.error(err);
+    });
+  }
+
+  // ---- Lance fictício manual (supera lance real) ----
+  function fillSimLots() {
+    var sel = document.getElementById('sim-lot');
+    if (!sel || !allLots.length) return;
+    var keep = sel.value;
+    sel.innerHTML = '<option value="">Selecione o lote…</option>' + allLots.map(function (l) {
+      var info = leaders[l.id] ? ' · Lance real: ' + money(leaders[l.id].amount) : '';
+      return '<option value="' + l.id + '">Lote ' + esc(l.n) + ' — ' + esc(l.title) + info + '</option>';
+    }).join('');
+    if (keep) sel.value = keep;
+  }
+  var simManualBtn = document.getElementById('sim-manual-bid');
+  if (simManualBtn) {
+    simManualBtn.addEventListener('click', function () {
+      var msg = document.getElementById('sim-manual-msg');
+      var lotId = parseInt(document.getElementById('sim-lot').value, 10);
+      var amount = parseFloat(document.getElementById('sim-amount').value) || 0;
+      if (!lotId || amount <= 0) {
+        msg.textContent = 'Selecione o lote e informe o valor.';
+        msg.className = 'form__msg form__msg--err';
+        return;
+      }
+      var lot = lotsById[lotId];
+      if (!lot) { msg.textContent = 'Lote não encontrado.'; msg.className = 'form__msg form__msg--err'; return; }
+      if (!SIM) { msg.textContent = 'Simulador não disponível.'; msg.className = 'form__msg form__msg--err'; return; }
+      var ok = SIM.manualBid({
+        id: lot.id, n: lot.n, title: lot.title, auction: lot.auction || '',
+        basePrice: lot.basePrice, increment: lot.increment || 100, endsAt: lot.endsAt || 0
+      }, amount);
+      if (ok) {
+        msg.textContent = 'Lance fictício de ' + money(amount) + ' registrado no lote ' + lot.n + ' (supera lance real).';
+        msg.className = 'form__msg form__msg--ok';
+        nlToast('Lance manual fictício de ' + money(amount) + ' no lote ' + lot.n + '.');
+        renderAll();
+      } else {
+        msg.textContent = 'Não foi possível registrar o lance. Inicie a simulação primeiro.';
+        msg.className = 'form__msg form__msg--err';
+      }
     });
   }
 

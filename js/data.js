@@ -90,7 +90,7 @@ window.NL_EDITAL = function (lot) {
   var di = window.NL_DATEINFO(lot || {});
   var fim = lot && lot.endsAt ? new Date(lot.endsAt) : null;
   var fimTxt = fim && !isNaN(fim)
-    ? fim.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+    ? fim.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'America/Sao_Paulo' })
     : di.date + ', a partir das 14h00';
   return {
     numero: 'LO-2026/' + num,
