@@ -64,7 +64,9 @@
       photos: photos,
       photo: photos[0] || null,
       desc: r.description || '',
-      obs: r.obs || ''
+      obs: r.obs || '',
+      winner_id: r.winner_id || null,
+      winner_amount: r.winner_amount ? Number(r.winner_amount) : null
     };
   }
 
