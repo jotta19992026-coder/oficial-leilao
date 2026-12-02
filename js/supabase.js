@@ -8,6 +8,7 @@
   var KEY = 'sb_publishable_9R2eZ6SgqUIEG70dcgeRYA_DonqNZS6';
   var REF = URL.replace(/^https:\/\//, '').split('.')[0];
 
+
   window.NL_SUPABASE = {
     url: URL,
     // Chave em que o supabase-js guarda a sessão; lida de forma síncrona pelo auth.js

@@ -282,14 +282,15 @@
     if (l.winner_id) {
       var isLeader = l.winner_id === w.userId;
       var label = isLeader ? esc(w.user.name || '—') : 'outro arrematante';
-      return '<span class="tag tag--winner">Confirmado</span><br><small>' + label + ' · ' + money(l.winner_amount) + '</small>' +
-        '<br><button class="btn btn--ghost btn--sm" type="button" data-change-winner="' + l.id + '">Trocar</button>';
+      return '<span class="tag tag--winner" style="font-size:13px;padding:6px 14px">CONFIRMADO</span><br><small style="font-size:12px">' + label + ' · ' + money(l.winner_amount) + '</small>' +
+        '<br><button class="btn btn--ghost" type="button" data-change-winner="' + l.id + '" style="margin-top:6px;font-size:13px;padding:6px 16px;border:2px solid #f59e0b;color:#f59e0b;font-weight:700">Trocar vencedor</button>';
     }
     if (w.ended) {
-      return '<button class="btn btn--accent btn--sm" type="button" data-confirm-winner="' + l.id + '" data-confirm-user="' + w.userId + '">Confirmar</button>' +
-        '<br><button class="btn btn--ghost btn--sm" type="button" data-change-winner="' + l.id + '">Escolher outro</button>';
+      return '<button class="btn btn--accent" type="button" data-confirm-winner="' + l.id + '" data-confirm-user="' + w.userId + '" style="font-size:14px;padding:10px 22px;font-weight:700;background:#22c55e;color:#fff;border:none;border-radius:8px;cursor:pointer">CONFIRMAR VENCEDOR</button>' +
+        '<br><button class="btn btn--ghost" type="button" data-change-winner="' + l.id + '" style="margin-top:8px;font-size:13px;padding:6px 16px;border:2px solid #3b82f6;color:#3b82f6;font-weight:600;border-radius:6px;cursor:pointer">Escolher outro</button>';
     }
-    return '<span class="tag tag--pending">Aguardando</span>';
+    return '<button class="btn btn--accent" type="button" data-confirm-winner="' + l.id + '" data-confirm-user="' + w.userId + '" style="font-size:14px;padding:10px 22px;font-weight:700;background:#22c55e;color:#fff;border:none;border-radius:8px;cursor:pointer">APROVAR VENCEDOR</button>' +
+      '<br><button class="btn btn--ghost" type="button" data-change-winner="' + l.id + '" style="margin-top:8px;font-size:13px;padding:6px 16px;border:2px solid #3b82f6;color:#3b82f6;font-weight:600;border-radius:6px;cursor:pointer">Escolher outro</button>';
   }
   function drawWins() {
     var list = filteredWins();
@@ -334,11 +335,13 @@
       if (!window.confirm('Confirmar ' + nome + ' como vencedor do Lote ' + (w ? w.lot.n : lotId) + '?')) return;
       confirm.disabled = true;
       confirm.textContent = 'Confirmando…';
-      A.setWinner(lotId, userId).then(function () {
+      A.setWinner(lotId, userId).then(function (data) {
+        console.log('setWinner OK', lotId, userId, data);
         var l = lotsById[lotId];
         if (l) { l.winner_id = userId; l.winner_amount = w ? Number(w.bid.amount) : 0; }
         buildWins(); drawWins();
-      }, function (err) { alert('Erro: ' + errText(err)); confirm.disabled = false; confirm.textContent = 'Confirmar'; });
+        alert('Vencedor confirmado com sucesso!');
+      }, function (err) { console.error('setWinner ERRO', err); alert('Erro ao confirmar vencedor: ' + errText(err)); confirm.disabled = false; confirm.textContent = 'APROVAR VENCEDOR'; });
       return;
     }
 

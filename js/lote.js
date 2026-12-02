@@ -21,11 +21,12 @@
 
   document.title = 'Lote ' + lot.n + ' — ' + lot.title + ' | Norte Leilões';
 
-  var current = lot.price;
+  var current = lot.winner_amount || lot.price;
   var step = lot.increment || Math.max(100, Math.round(lot.price * 0.01 / 100) * 100);
   var di = window.NL_DATEINFO(lot);
   var ex = window.NL_EXTRA(lot);
-  var isClosed = di.status.k === 'closed';
+  var isWon = !!lot.winner_id;
+  var isClosed = di.status.k === 'closed' || isWon;
   var liveBadge = !isClosed ? '<span class="live">Ao vivo</span>' : '';
 
   var photos = (lot.photos && lot.photos.length) ? lot.photos : [window.NL_IMG_FOR(lot)];
@@ -82,6 +83,8 @@
         (window.NLSponsorBadge ? '<div class="sponsorline">' + window.NLSponsorBadge(lot.n, 'sponsor--lg') +
           '<span class="sponsorline__txt"><small>Comitentes</small><strong>Bancos e Financeiras</strong></span></div>' : '') +
         '<ul class="specs">' + specsHTML + '</ul>' +
+        (isWon ? '<div class="bidbox__winner" style="margin-bottom:1rem"><strong>LOTE ARREMATADO por ' + window.NL_BRL(lot.winner_amount || current) + '</strong><br>Último lance registrado com sucesso.</div>' : '') +
+        '<div id="d-winner-banner" hidden></div>' +
         '<div class="bidbox">' +
           '<div class="bidbox__row"><span>Lance atual</span><strong class="bidbox__price" id="d-price">' + window.NL_BRL(current) + '</strong></div>' +
           '<div class="outbid" id="d-outbid" hidden>' +
@@ -123,7 +126,6 @@
               '<p class="bidbox__note" id="d-note"></p>'
           ) +
         '</div>' +
-        '<div id="d-winner-banner" hidden></div>' +
         (window.NL_EDITAL ? (function () {
           var ed = window.NL_EDITAL(lot);
           var rows = [
@@ -247,20 +249,25 @@
   var vEl = document.getElementById('d-views');
   function plural(n, one, many) { return n === 1 ? one : many; }
   var seedInit = (lot.id || 1) * 7 + 83;
-  var totalViews = 800 + (seedInit % 4000), baseOnline = 3 + (seedInit % 20), viewsSeed = lot.id || 1;
+  var totalViews = 3000 + (seedInit % 9000), baseOnline = 200 + (seedInit % 500), viewsSeed = lot.id || 1;
   function rng() { viewsSeed = (viewsSeed * 9301 + 49297) % 233280; return viewsSeed / 233280; }
+  var lastOnline = 0;
   function renderViews(v) {
     if (v) {
       if (v.views > totalViews) totalViews = v.views;
       baseOnline = v.online || baseOnline;
     }
-    var onlineRange = Math.max(1, Math.round(baseOnline * 0.3));
-    var online = Math.max(1, baseOnline + Math.floor(rng() * (onlineRange * 2 + 1)) - onlineRange);
+    var swing = Math.floor(baseOnline * 0.15);
+    var delta = Math.floor(Math.random() * (swing * 2 + 1)) - swing;
+    var online = Math.max(100, baseOnline + delta);
+    if (online === lastOnline) online += (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 5));
+    if (online < 100) online = 100 + Math.floor(Math.random() * 10);
+    lastOnline = online;
     vEl.innerHTML = online.toLocaleString('pt-BR') + plural(online, ' pessoa vendo agora', ' pessoas vendo agora') +
       '<br>' + totalViews.toLocaleString('pt-BR') + plural(totalViews, ' visualização', ' visualizações');
   }
   function tickViews() {
-    if (rng() < 0.4) totalViews += 1 + Math.floor(rng() * 3);
+    totalViews += 1 + Math.floor(Math.random() * 4);
     renderViews(null);
   }
   function loadViews() {
@@ -301,12 +308,24 @@
   // Aplica preço/quantidade de lances vindos do banco.
   function applyLot(fresh) {
     if (!fresh) return;
+    lot.winner_id = fresh.winner_id || lot.winner_id;
+    lot.winner_amount = fresh.winner_amount || lot.winner_amount;
     document.getElementById('d-bids').textContent = fresh.bids;
     if (fresh.price !== current) {
       current = fresh.price;
       document.getElementById('d-price').textContent = window.NL_BRL(current);
       syncAmountControls(false);
       updateOutbid();
+    }
+    if (lot.winner_id) {
+      var banner = document.getElementById('d-winner-banner');
+      var u = window.NLAuth && window.NLAuth.current();
+      if (banner && u && lot.winner_id === u.id) {
+        banner.hidden = false;
+        banner.className = 'bidbox__winner';
+        banner.innerHTML = '<strong>Parabéns! Você arrematou este lote por ' + window.NL_BRL(lot.winner_amount || lot.price) + '.</strong>' +
+          '<br>Entre em contato para combinar a retirada e o pagamento.';
+      }
     }
   }
 

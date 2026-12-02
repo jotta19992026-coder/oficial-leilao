@@ -35,7 +35,7 @@
     if (!l) return null;
     var r = rng(hash('nl-demo-' + l.id));
     var count = 2 + Math.floor(r() * 7);
-    var base = Number(l.realPrice != null ? l.realPrice : (l.price || 0));
+    var base = Number(l.basePrice != null ? l.basePrice : (l.price || 0));
     var step = Number(l.increment || 100);
     var cap = base + base * 0.7;
     cap = base + Math.floor((cap - base) / step) * step;
@@ -83,21 +83,17 @@
   }
   function views(lotId, lot) {
     var r = rng(hash('nl-demo-views-' + Number(lotId)));
-    // Base mínima: 1.000 visualizações; lotes com mais lances têm mais views
     var bids = (lot && Number(lot.bids)) || 0;
     var price = (lot && Number(lot.price)) || 0;
-    // Fator de popularidade: bids * 180 + aleatoriedade determinística
-    var popularity = bids * (160 + Math.floor(r() * 120));
-    // Lotes de maior valor têm bônus extra
-    var valueFactor = price > 50000 ? Math.floor(r() * 2000) + 500
-                    : price > 20000 ? Math.floor(r() * 1000) + 200
-                    : 0;
-    var base = 1000 + Math.floor(r() * 800); // 1.000 – 1.800 base
+    var popularity = bids * (200 + Math.floor(r() * 180));
+    var valueFactor = price > 50000 ? Math.floor(r() * 3000) + 1500
+                    : price > 20000 ? Math.floor(r() * 2000) + 800
+                    : Math.floor(r() * 1000) + 300;
+    var base = 3000 + Math.floor(r() * 7000);
     var total = base + popularity + valueFactor;
-    // Pessoas online: sempre acima de 100, intercalando por lote (lotes com mais lances = mais pessoas)
-    var onlineBase = 100 + Math.floor(r() * 80);           // 100–179 base
-    var onlineBonus = Math.floor(bids * (3 + r() * 5));    // lances contribuem com 3–8 pessoas cada
-    var online = onlineBase + onlineBonus;
+    var onlineBase = 200 + Math.floor(r() * 500);
+    var onlineBonus = Math.floor(bids * (12 + r() * 25));
+    var online = Math.max(100, onlineBase + onlineBonus);
     return { views: total, online: online };
   }
   window.NLDemo = {

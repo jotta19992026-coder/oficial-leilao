@@ -144,6 +144,27 @@
       l.bids = l.realBids;
       l.demoPrice = false;
     });
+    applyDemo();
+  }
+  function applyDemo() {
+    if (!window.NLDemo || !window.NLDemo.enabled()) return;
+    cache.lots.forEach(function (l) {
+      if (l.winner_id) return;
+      var d = window.NLDemo.forLot(l);
+      if (!d) return;
+      var hasRealBids = (l.realBids || 0) > 0;
+      var realPrice = l.realPrice || l.price || 0;
+      if (hasRealBids) {
+        var below = d.rows ? d.rows.filter(function (b) { return b.amount < realPrice; }).length : 0;
+        l.bids = (l.realBids || 0) + below;
+      } else {
+        if (d.top > l.price) {
+          l.price = d.top;
+          l.demoPrice = true;
+        }
+        l.bids = (l.realBids || l.bids || 0) + d.count;
+      }
+    });
   }
   // Simulação ativa agora? (páginas usam para atualizar o lote sozinho)
   function simActive() { var st = simState(); return !!(st && st.on); }
@@ -210,16 +231,30 @@
       }, function (e) { return { ok: false, error: pgMessage(e) }; });
     },
 
-    // Histórico público (primeiro nome + valor + data), via lot_bid_history — apenas lances reais.
+    // Histórico público (primeiro nome + valor + data) — lances reais + fictícios (demo BRT).
+    // Lances fictícios nunca superam lances reais: só aparecem abaixo do maior lance real.
     history: function (lotId) {
+      var lot = cache.byId[lotId];
+      var demoBids = [];
+      if (window.NLDemo && window.NLDemo.enabled() && lot && !lot.winner_id) {
+        var d = window.NLDemo.forLot(lot);
+        if (d && d.rows) {
+          var realPrice = lot.realPrice || lot.price || 0;
+          var hasReal = (lot.realBids || 0) > 0;
+          demoBids = hasReal
+            ? d.rows.filter(function (b) { return b.amount < realPrice; })
+            : d.rows;
+        }
+      }
       if (!supa || cache.source !== 'supabase') {
-        return Promise.resolve([]);
+        return Promise.resolve(demoBids.sort(function (a, b) { return b.time - a.time; }));
       }
       return supa.rpc('lot_bid_history', { p_lot_id: lotId }).then(function (r) {
-        return r.error || !r.data ? [] : r.data.map(function (h) {
+        var real = r.error || !r.data ? [] : r.data.map(function (h) {
           return { userLabel: h.display_name, amount: Number(h.amount), time: Date.parse(h.created_at) };
         });
-      }, function () { return []; });
+        return real.concat(demoBids).sort(function (a, b) { return b.time - a.time; });
+      }, function () { return demoBids.sort(function (a, b) { return b.time - a.time; }); });
     },
 
     // Visualizações do lote: contagem REAL de page_views (migração 003, leitura na 006).

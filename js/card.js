@@ -59,7 +59,7 @@
   // Preenche o contador de visualizações em todos os cards da página.
   function seedViews(id) {
     var n = parseInt(id, 10) || 1;
-    return 120 + ((n * 7919 + 4813) % 3800);
+    return 3000 + ((n * 7919 + 4813) % 9000);
   }
 
   function fillCardViews() {
